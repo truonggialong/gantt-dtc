@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gantt tiến độ dự án đầu tư công – Quy trình, văn bản, thời hạn pháp định</title>
+<meta name="description" content="Biểu đồ Gantt tương tác mô phỏng toàn bộ quy trình dự án đầu tư công thông thường và khẩn cấp: văn bản cần ban hành, đơn vị thực hiện, căn cứ pháp lý, thời hạn theo nhóm dự án, tự động tính lịch và đường găng.">
+<meta name="theme-color" content="#0f172a">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gantt ĐTC">
+<!-- Thẻ hiển thị khi chia sẻ link qua Zalo / Messenger / Facebook -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Biểu đồ Gantt tiến độ dự án đầu tư công">
+<meta property="og:description" content="Quy trình dự án ĐTC thông thường và khẩn cấp: văn bản, đơn vị, căn cứ pháp lý, thời hạn theo nhóm QTQG/A/B/C – tự tính lịch, đường găng, xuất CSV/PDF.">
+<!-- Sau khi xuất bản, thay đường dẫn dưới đây bằng link đầy đủ, ví dụ: https://ten-cua-ban.github.io/gantt/og-image.png -->
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Crect x='10' y='14' width='24' height='8' rx='2' fill='%2314b8a6'/%3E%3Crect x='22' y='28' width='26' height='8' rx='2' fill='%238b5cf6'/%3E%3Crect x='36' y='42' width='18' height='8' rx='2' fill='%2384cc16'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f5f6f8;--panel:#fff;--line:#e3e6ea;--line2:#eef0f3;--text:#1f2937;--muted:#6b7280;
+  --p1:#0d9488;--p2:#7c3aed;--p3:#4d7c0f;--crit:#dc2626;--pred:#f97316;--succ:#2563eb;--sel:#111827;
+  --row:30px;--hdr:52px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px;color:var(--text);background:var(--bg)}
+button,select,input{font:inherit}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+header.top{background:#0f172a;color:#fff;padding:8px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.top h1{font-size:15px;margin:0;font-weight:600}
+header.top .sub{font-size:12px;color:#cbd5e1}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tabs button{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:6px 12px;cursor:pointer}
+.tabs button.on{background:#f8fafc;color:#0f172a;font-weight:600}
+.toolbar{background:var(--panel);border-bottom:1px solid var(--line);padding:6px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.toolbar label{display:flex;align-items:center;gap:5px;color:#374151;white-space:nowrap}
+.toolbar select,.toolbar input[type=date],.toolbar input[type=search]{border:1px solid #cfd4da;border-radius:5px;padding:3px 6px;background:#fff}
+.toolbar input[type=search]{width:210px}
+.toolbar .sep{width:1px;height:22px;background:var(--line)}
+.btn{border:1px solid #cfd4da;background:#fff;border-radius:5px;padding:4px 10px;cursor:pointer;color:#111827}
+.btn:hover{background:#f3f4f6}
+.btn.on{background:#111827;color:#fff;border-color:#111827}
+.seg{display:inline-flex}
+.seg .btn{border-radius:0;margin-left:-1px}
+.seg .btn:first-child{border-radius:5px 0 0 5px;margin-left:0}
+.seg .btn:last-child{border-radius:0 5px 5px 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;padding:5px 12px;background:#fafbfc;border-bottom:1px solid var(--line);font-size:12px;color:#4b5563;align-items:center}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+.legend .stats{margin-left:auto;color:#111827}
+.banner{display:none;background:#fef2f2;color:#991b1b;border-bottom:1px solid #fecaca;padding:6px 12px}
+.banner.show{display:block}
+.main{flex:1;display:flex;min-height:0;position:relative}
+.lp{width:780px;min-width:320px;overflow:auto;background:var(--panel);border-right:1px solid var(--line);scrollbar-width:thin}
+.split{width:6px;cursor:col-resize;background:#e5e7eb;flex:none}
+.split:hover{background:#cbd5e1}
+.rp{flex:1;overflow:auto;background:#fff;position:relative}
+.lhead,.rhead{position:sticky;top:0;z-index:5;background:#f8fafc;border-bottom:1px solid #d1d5db;height:var(--hdr)}
+.lhead{display:flex;font-weight:600;color:#374151}
+.lhead div,.lrow div.c{padding:0 6px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-right:1px solid var(--line2)}
+.lhead div{height:var(--hdr);font-size:12px}
+.c-id{width:92px;flex:none}.c-name{width:290px;flex:none}.c-doc{width:170px;flex:none}.c-dur{width:112px;flex:none}.c-st{width:78px;flex:none}.c-en{width:78px;flex:none}.c-dep{width:170px;flex:none}
+.ltable{min-width:990px}
+.lrow{display:flex;height:var(--row);border-bottom:1px solid var(--line2);cursor:pointer;background:#fff}
+.lrow.phase{background:#eef2f7;font-weight:700}
+.lrow.group{background:#f8fafc;font-weight:600}
+.lrow:hover{background:#f1f5f9}
+.lrow.sel{background:#fff7d6 !important}
+.lrow div.c{font-size:12.5px}
+.lrow .c-name span.t{overflow:hidden;text-overflow:ellipsis}
+.caret{display:inline-block;width:14px;flex:none;color:#64748b;font-size:10px;cursor:pointer;user-select:none}
+.ind1{padding-left:12px!important}.ind2{padding-left:26px!important}
+.pdot{width:9px;height:9px;border-radius:50%;flex:none;margin-right:6px}
+.durIn{width:54px;border:1px solid #d1d5db;border-radius:4px;padding:1px 4px;text-align:right;background:#fff}
+.durIn.ov{border-color:#f59e0b;background:#fffbeb}
+.unit{margin-left:4px;color:var(--muted);font-size:11px}
+.est{margin-left:4px;font-size:10px;background:#fef3c7;color:#92400e;border-radius:3px;padding:0 3px}
+.rst{margin-left:3px;cursor:pointer;color:#b45309;font-size:12px}
+.badge{display:inline-block;font-size:10.5px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:9px;padding:0 6px;margin-right:3px;line-height:16px;cursor:pointer}
+.badge sup{font-size:8px;color:#7c3aed;margin-left:1px}
+.badge.na{background:#f3f4f6;color:#9ca3af;border-color:#e5e7eb;text-decoration:line-through}
+.badge:hover{filter:brightness(.95)}
+.tag-cond{font-size:10px;background:#ede9fe;color:#5b21b6;border-radius:3px;padding:0 3px;margin-left:4px}
+.tag-crit{font-size:10px;background:#fee2e2;color:#b91c1c;border-radius:3px;padding:0 3px;margin-left:4px}
+.gwrap{position:relative}
+.rhead .hrow{position:relative;height:26px;border-bottom:1px solid #e5e7eb}
+.hcell{position:absolute;top:0;height:26px;line-height:26px;font-size:11px;color:#374151;border-left:1px solid #e5e7eb;padding-left:4px;overflow:hidden;white-space:nowrap}
+.hcell.we{background:#f1f5f9}
+.gbody{position:relative}
+.grow{position:absolute;left:0;height:var(--row);border-bottom:1px solid var(--line2)}
+.grow.phase{background:rgba(226,232,240,.45)}
+.grow.group{background:rgba(241,245,249,.5)}
+.grow.sel{background:rgba(254,240,138,.35)}
+.bar{position:absolute;height:16px;top:7px;border-radius:4px;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.bar.est{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.45) 0 4px,transparent 4px 8px)}
+.bar.cond{outline:2px dashed rgba(0,0,0,.45);outline-offset:-1px}
+.bar.sum{height:8px;top:11px;border-radius:1px;opacity:.9}
+.bar.sum::before,.bar.sum::after{content:"";position:absolute;bottom:-5px;border:5px solid transparent;border-top-color:inherit}
+.bar.ms{width:14px!important;height:14px;top:8px;transform:rotate(45deg);border-radius:2px}
+.bar.crit{box-shadow:0 0 0 2px var(--crit)}
+.blabel{position:absolute;top:7px;font-size:11px;color:#374151;white-space:nowrap;pointer-events:none;line-height:16px}
+.blabel.crit{color:var(--crit);font-weight:600}
+svg.ov{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+svg.grid{position:absolute;left:0;top:0;pointer-events:none}
+path.arr{fill:none;stroke:#94a3b8;stroke-width:1.2}
+path.arr.ss{stroke-dasharray:4 3}
+path.arr.ff{stroke-dasharray:1 3}
+path.arr.crit{stroke:var(--crit);stroke-width:1.8}
+.todayline{stroke:#ef4444;stroke-width:1.5;stroke-dasharray:5 3}
+.todaylbl{fill:#ef4444;font-size:10px}
+/* highlight mode */
+.hmode .bar,.hmode .blabel{opacity:.18}
+.hmode path.arr{opacity:.08}
+.hmode .lrow.task{opacity:.45}
+.hmode .bar.hs,.hmode .bar.hp,.hmode .bar.hn,.hmode .blabel.hs,.hmode .blabel.hp,.hmode .blabel.hn{opacity:1}
+.hmode .lrow.hs,.hmode .lrow.hp,.hmode .lrow.hn{opacity:1}
+.bar.hp{background-color:var(--pred)!important}
+.bar.hn{background-color:var(--succ)!important}
+.bar.hs{background-color:var(--sel)!important}
+.lrow.hp .c-id{color:var(--pred);font-weight:700}
+.lrow.hn .c-id{color:var(--succ);font-weight:700}
+.lrow.hs .c-id{color:#000;font-weight:800}
+.hmode path.arr.hp{opacity:1;stroke:var(--pred);stroke-width:2}
+.hmode path.arr.hn{opacity:1;stroke:var(--succ);stroke-width:2}
+/* drawer */
+.drawer{position:fixed;top:0;right:0;width:470px;max-width:96vw;height:100vh;background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .2s;z-index:50;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer .dh{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.drawer .dh h2{font-size:15px;margin:0;line-height:1.35}
+.drawer .dh .x{margin-left:auto;border:none;background:none;font-size:20px;cursor:pointer;color:#6b7280}
+.drawer .db{padding:12px 16px;overflow:auto;flex:1}
+.drawer h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;margin:16px 0 6px}
+.drawer ul{margin:0;padding-left:18px}
+.drawer li{margin:3px 0;line-height:1.4}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;line-height:1.45}
+.kv div:nth-child(odd){color:#6b7280}
+.lnk{color:#1d4ed8;cursor:pointer;text-decoration:underline}
+.idpill{display:inline-block;background:#111827;color:#fff;border-radius:4px;padding:1px 7px;font-size:12px;font-weight:600;white-space:nowrap}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:8px;line-height:1.45;margin-top:10px}
+.dlist li .dt{color:#6b7280;font-size:11.5px}
+#printArea{display:none}
+/* ---------- Nút điều hướng nhanh, thông báo, hộp chia sẻ ---------- */
+.qbar{display:flex;gap:6px;align-items:center}
+.qbar .btn{background:#1e293b;color:#e2e8f0;border-color:#334155}
+.qbar .btn:hover{background:#334155}
+.qbar .btn.on{background:#f8fafc;color:#0f172a}
+#bMenu{display:none}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:80;max-width:92vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
+.modal.show{display:flex}
+.modal .box{background:#fff;border-radius:10px;max-width:560px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:90dvh;overflow:auto}
+.modal h2{font-size:16px;margin:0 0 8px}
+.modal textarea{width:100%;height:92px;font-size:12px;border:1px solid #cfd4da;border-radius:6px;padding:6px;word-break:break-all;resize:vertical}
+.modal .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.modal p{line-height:1.5;margin:6px 0;color:#374151}
+.lp.hidden{display:none}
+.lp.hidden + .split{display:none}
+.sm-hide{}
+/* ---------- Thiết bị cảm ứng ---------- */
+@media (pointer: coarse){
+  .btn,.toolbar select,.toolbar input[type=date],.toolbar input[type=search],.tabs button{min-height:36px}
+  .durIn{height:28px;width:58px;font-size:14px}
+  .badge{line-height:22px;padding:0 8px}
+  .bar{min-width:8px}
+  .lp,.rp{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .caret{width:22px;font-size:12px}
+}
+/* ---------- Máy tính bảng & điện thoại ---------- */
+@media (max-width: 1024px){
+  header.top{padding:8px 10px;gap:8px}
+  header.top .sub{display:none}
+  header.top h1{font-size:14px}
+  header.top > div:first-child{flex:1 1 auto;min-width:0}
+  .tabs{margin-left:0;order:3;width:100%}
+  .tabs button{flex:1;padding:6px 8px}
+  .qbar{margin-left:auto}
+  #bMenu{display:inline-block}
+  .toolbar{display:none;max-height:60dvh;overflow:auto}
+  .toolbar.open{display:flex}
+  .toolbar label{white-space:normal}
+  .toolbar .sep{display:none}
+  .toolbar input[type=search]{width:100%}
+  .legend{font-size:11px;gap:8px;padding:4px 10px}
+  .legend .stats{margin-left:0;width:100%}
+  .split{width:10px}
+}
+@media (max-width: 760px){
+  header.top h1{font-size:13px;line-height:1.3}
+  .qbar .btn{padding:4px 8px}
+  .tabs button{font-size:12px}
+  .toolbar label{width:100%;justify-content:space-between}
+  .toolbar label select{max-width:62%}
+  .legend > span:not(.stats){display:none}
+  .lp{width:auto!important;max-width:62vw;min-width:0}
+  .lp .c-doc,.lp .c-st,.lp .c-en,.lp .c-dep{display:none}
+  .lp .c-name{width:150px}
+  .lp .c-id{width:84px}
+  .lp .c-dur{width:104px}
+  .ltable{min-width:0}
+  .drawer{width:100vw;max-width:100vw;height:100dvh}
+  .drawer .db{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .kv{grid-template-columns:110px 1fr}
+  .blabel{font-size:10px}
+}
+@media print{
+  @page{size:A3 landscape;margin:10mm}
+  body{background:#fff}
+  #app,.drawer,.toast,.modal{display:none!important}
+  #printArea{display:block;font-size:10px}
+  #printArea table{border-collapse:collapse;width:100%}
+  #printArea th,#printArea td{border:1px solid #999;padding:2px 4px;vertical-align:top}
+  #printArea th{background:#eee}
+  #printArea tr.ph td{background:#dde3ea;font-weight:700}
+  #printArea tr.gr td{background:#f1f4f7;font-weight:600}
+  .pbar{position:relative;height:9px;background:#f3f4f6}
+  .pbar span{position:absolute;top:0;height:9px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea tr{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div>
+      <h1>Biểu đồ Gantt tương tác – Quy trình thực hiện dự án đầu tư công</h1>
+      <div class="sub">Theo “Sổ tay cẩm nang quản lý dự án đầu tư công” – UBND TP Hà Nội, Sở Tài chính (Phiên bản 2 – T10.2025)</div>
+    </div>
+    <div class="tabs">
+      <button data-tab="A">Phần A – Dự án thông thường</button>
+      <button data-tab="B">Phần B – Dự án khẩn cấp</button>
+    </div>
+    <div class="qbar">
+      <button class="btn" id="bLeft" title="Ẩn/hiện bảng công việc bên trái">☰ Bảng</button>
+      <button class="btn" id="bMenu" title="Mở bộ lọc và công cụ">⚙ Bộ lọc</button>
+      <button class="btn" id="bShare" title="Sao chép link chứa lịch trình đã điều chỉnh">🔗 Chia sẻ</button>
+    </div>
+  </header>
+  <div class="toolbar" id="toolbar">
+    <label>Ngày khởi tạo dự án <input type="date" id="fStart"></label>
+    <label>Nhóm dự án
+      <select id="fGrp"><option value="QTQG">Quan trọng quốc gia</option><option value="A">Nhóm A</option><option value="B">Nhóm B</option><option value="C">Nhóm C</option></select></label>
+    <label title="Cấp công trình quyết định thời hạn thẩm định thiết kế và kiểm tra công tác nghiệm thu">Cấp công trình
+      <select id="fCap"><option value="DB_I">Cấp đặc biệt, cấp I</option><option value="II_III">Cấp II, cấp III</option><option value="KHAC">Công trình còn lại</option></select></label>
+    <label>Cấu phần
+      <select id="fComp"><option value="xd">Có cấu phần xây dựng</option><option value="kxd">Không có cấu phần xây dựng</option></select></label>
+    <label class="onlyA">Thủ tục môi trường
+      <select id="fEnv"><option value="DTM">Báo cáo ĐTM</option><option value="GPMT">Giấy phép môi trường</option><option value="DKMT">Đăng ký môi trường</option></select></label>
+    <label class="onlyA">Hình thức LCNT gói xây lắp/hàng hóa
+      <select id="fLcnt">
+        <option value="R">Chỉ định thầu rút gọn</option>
+        <option value="T">Chỉ định thầu thông thường</option>
+        <option value="C">Chào hàng cạnh tranh qua mạng</option>
+        <option value="D">Đấu thầu rộng rãi/hạn chế – 1 giai đoạn 1 túi hồ sơ</option>
+        <option value="E">Đấu thầu rộng rãi/hạn chế – 1 giai đoạn 2 túi hồ sơ</option>
+        <option value="F">Đấu thầu rộng rãi/hạn chế – 2 giai đoạn 1 túi hồ sơ</option>
+        <option value="G">Đấu thầu rộng rãi trong nước – 2 giai đoạn 2 túi hồ sơ</option>
+      </select></label>
+    <label class="onlyA"><input type="checkbox" id="fGpmb"> Có công tác GPMB</label>
+    <label><input type="checkbox" id="fCond"> Hiện các bước “nếu có / phát sinh”</label>
+    <span class="sep"></span>
+    <button class="btn" id="bArrows">Mũi tên phụ thuộc</button>
+    <button class="btn" id="bCrit">Đường găng</button>
+    <span class="seg"><button class="btn" data-zoom="day">Ngày</button><button class="btn" data-zoom="week">Tuần</button><button class="btn" data-zoom="month">Tháng</button></span>
+    <span class="sep"></span>
+    <input type="search" id="fSearch" placeholder="Tìm tên việc, văn bản, căn cứ…">
+    <label>Đơn vị <select id="fUnit"></select></label>
+    <span class="sep"></span>
+    <button class="btn" id="bExpand">Mở rộng tất cả</button>
+    <button class="btn" id="bCollapse">Thu gọn tất cả</button>
+    <button class="btn" id="bToday">Đến hôm nay</button>
+    <button class="btn" id="bReset" title="Bỏ toàn bộ thời lượng đã sửa, trở về thời hạn pháp định">Khôi phục thời lượng</button>
+    <button class="btn" id="bCsv">Xuất bảng tiến độ (CSV)</button>
+    <button class="btn" id="bPrint">In / Lưu PDF</button>
+    <span class="sep"></span>
+    <button class="btn" id="bExportJson" title="Tải về tệp .json chứa toàn bộ thiết lập và thời lượng đã sửa">Xuất dữ liệu (.json)</button>
+    <button class="btn" id="bImportJson" title="Nạp tệp .json đã xuất trước đó">Nhập dữ liệu (.json)</button>
+    <input type="file" id="fileJson" accept=".json,application/json" hidden>
+    <span id="saveState" style="color:#059669;font-size:12px">✓ Tự động lưu trên trình duyệt này</span>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="banner" id="banner"></div>
+  <div class="main">
+    <div class="lp" id="lp">
+      <div class="ltable">
+        <div class="lhead">
+          <div class="c-id">Mã việc</div><div class="c-name">Tên công việc / bước thực hiện</div><div class="c-doc">Văn bản chính</div>
+          <div class="c-dur">Thời lượng</div><div class="c-st">Bắt đầu</div><div class="c-en">Kết thúc</div><div class="c-dep">Tiền nhiệm</div>
+        </div>
+        <div id="lbody"></div>
+      </div>
+    </div>
+    <div class="split" id="split"></div>
+    <div class="rp" id="rp">
+      <div class="gwrap" id="gwrap">
+        <div class="rhead" id="rhead"></div>
+        <div class="gbody" id="gbody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<aside class="drawer" id="drawer">
+  <div class="dh"><div id="dTitle"></div><button class="x" id="dClose" title="Đóng (Esc)">×</button></div>
+  <div class="db" id="dBody"></div>
+</aside>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="shareModal" role="dialog" aria-modal="true">
+  <div class="box">
+    <h2>🔗 Link chia sẻ lịch trình</h2>
+    <p>Link dưới đây chứa toàn bộ thiết lập hiện tại (ngày khởi tạo, nhóm dự án, bộ lọc, các thời lượng đã sửa). Người nhận mở link trên máy tính, điện thoại hay máy tính bảng sẽ thấy đúng lịch trình này.</p>
+    <textarea id="shareUrl" readonly></textarea>
+    <p id="shareNote" style="font-size:12px;color:#6b7280"></p>
+    <div class="row">
+      <button class="btn on" id="bCopyLink">Sao chép link</button>
+      <button class="btn" id="bNativeShare" style="display:none">Gửi qua ứng dụng (Zalo, Messenger…)</button>
+      <button class="btn" id="bCloseShare">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   DỮ LIỆU QUY TRÌNH – trích xuất từ Sổ tay cẩm nang quản lý dự án ĐTC
+   Quy ước thời lượng: "30d" = 30 ngày; "5wd" = 5 ngày làm việc; "9m" = 9 tháng;
+   tiền tố "~" = thời lượng ước tính (PDF không quy định số ngày cứng);
+   {QTQG,A,B,C} = theo nhóm dự án; {cap:{DB_I,II_III,KHAC}} = theo cấp công trình;
+   {until:[...]} = kéo dài đến khi các việc nêu kết thúc.
+   Phụ thuộc: "ID" (kết thúc – bắt đầu), "ID:SS" (bắt đầu – bắt đầu, song song),
+   "ID:FF" (kết thúc – kết thúc), có thể kèm độ trễ "+n"/"-n" ngày.
+   comp: all | xd (có cấu phần XD) | kxd (không có cấu phần XD)
+   g: chỉ áp dụng cho các nhóm dự án liệt kê; env: thủ tục môi trường; lc: hình thức LCNT;
+   gp: chỉ áp dụng khi có GPMB; cond: bước "nếu có/phát sinh".
+   ===================================================================== */
+
+const PHASES = {
+  A: [
+    {id:'A1', n:'Giai đoạn chuẩn bị dự án', color:'#0d9488'},
+    {id:'A2', n:'Giai đoạn thực hiện dự án', color:'#7c3aed'},
+    {id:'A3', n:'Giai đoạn kết thúc xây dựng, đưa công trình vào khai thác sử dụng', color:'#4d7c0f'}
+  ],
+  B: [
+    {id:'B1', n:'Bước 1: Ban hành Lệnh XDCT khẩn cấp / Quyết định giao nhiệm vụ THDA ĐTC khẩn cấp', color:'#0d9488'},
+    {id:'B2', n:'Bước 2, 3, 4, 5: Tổ chức thực hiện song song', color:'#7c3aed'},
+    {id:'B3', n:'Kết thúc: hồ sơ hoàn thành, kế hoạch quản lý sử dụng/phá dỡ, quyết toán', color:'#4d7c0f'}
+  ]
+};
+
+const GROUPS = {
+  A: [
+    {id:'A1.1', n:'Quyết định chủ trương đầu tư (mục I.1)'},
+    {id:'A1.2', n:'Chuẩn bị đầu tư, chuẩn bị dự án (mục I.2)'},
+    {id:'A1.3', n:'Lập, thẩm định, giao kế hoạch vốn đầu tư công trung hạn, hằng năm (Phụ lục 1.1, 1.2, 1.3)'},
+    {id:'A2.1', n:'Chuẩn bị thực hiện dự án (mục II.1 – bước 1a, 2, 3, 4a)'},
+    {id:'A2.2', n:'Bồi thường, hỗ trợ, tái định cư – GPMB (bước 1b song song bước 1a – Phụ lục 2)'},
+    {id:'A2.3', n:'Thực hiện dự án (mục II.2 – LCNT, khởi công, thi công, QLCL, KBNN, GSĐG)'},
+    {id:'A2.4', n:'Điều chỉnh dự án, điều chỉnh thiết kế – dự toán (mục 2.7 – nếu có)'},
+    {id:'A3.1', n:'Kiểm tra công tác nghiệm thu hoàn thành công trình'},
+    {id:'A3.2', n:'Bàn giao công trình xây dựng đưa vào sử dụng'},
+    {id:'A3.3', n:'Quyết toán dự án hoàn thành'},
+    {id:'A3.4', n:'Bảo hành, bảo trì công trình xây dựng'}
+  ],
+  B: [
+    {id:'B1.1', n:'Xác định tình huống, đề xuất và ban hành lệnh/quyết định khẩn cấp'},
+    {id:'B2.1', n:'Bước 2: Quyết định cơ chế đặc thù tổ chức thực hiện dự án, công trình khẩn cấp'},
+    {id:'B2.2', n:'Bước 3: Giao thầu khảo sát, tổ chức thực hiện dự án, công trình khẩn cấp'},
+    {id:'B2.3', n:'Bước 4: Hoàn thiện hồ sơ pháp lý của dự án'},
+    {id:'B2.4', n:'Bước 5: Tạm ứng, thanh toán dự án, công trình khẩn cấp'},
+    {id:'B3.1', n:'Tổ chức lập và hoàn thiện hồ sơ hoàn thành dự án, công trình'},
+    {id:'B3.2', n:'Kế hoạch quản lý sử dụng/phá dỡ, lưu trữ hồ sơ, quyết toán hoàn thành'}
+  ]
+};
+
+const QT_LAP = {QTQG:'9m', A:'9m', B:'6m', C:'4m'};
+const QT_TRA = {QTQG:'8m', A:'8m', B:'4m', C:'3m'};
+const QT_DUYET = {QTQG:'1m', A:'1m', B:'20d', C:'15d'};
+
+const TASKS_A = [
+/* ---------------- A1.1 QUYẾT ĐỊNH CHỦ TRƯƠNG ĐẦU TƯ ---------------- */
+{id:'A1.1.1', n:'Giao đơn vị trực thuộc (kể cả đơn vị sự nghiệp công lập) hoặc UBND cấp xã lập BCNCTKT/Báo cáo đề xuất CTrĐT',
+ docs:['Văn bản/Quyết định giao nhiệm vụ lập BCNCTKT hoặc Báo cáo đề xuất CTrĐT'],
+ u:'Chủ tịch UBND các cấp', ap:'Chủ tịch UBND các cấp', dur:'~5d', deps:[],
+ leg:['Khoản 10, 12 Điều 7 Luật số 90/2025/QH15'], comp:'all'},
+{id:'A1.1.2', n:'Lập BCNCTKT (dự án nhóm A)/Báo cáo đề xuất CTrĐT (dự án nhóm B, C)',
+ docs:['Tờ trình đề nghị cấp có thẩm quyền quyết định CTrĐT','BCNCTKT dự án nhóm A/Báo cáo đề xuất CTrĐT dự án nhóm B, C (nội dung theo Điều 34, 35 Luật ĐTC số 58)','Các tài liệu khác (nếu có)'],
+ u:'Đơn vị trực thuộc, đơn vị sự nghiệp công lập trực thuộc hoặc UBND cấp xã', ap:'—',
+ dur:{QTQG:'~90d', A:'~60d', B:'~30d', C:'~30d'}, deps:['A1.1.1'],
+ leg:['Điều 34, Điều 35 Luật ĐTC số 58/2024/QH15','Khoản 1 Điều 11 Nghị định số 85/2025/NĐ-CP'], comp:'all'},
+{id:'A1.1.3', n:'Thành lập Hội đồng thẩm định hoặc giao đơn vị có chức năng thẩm định báo cáo đề xuất CTrĐT',
+ docs:['Quyết định thành lập Hội đồng thẩm định/Văn bản giao đơn vị có chức năng thẩm định'],
+ u:'Chủ tịch UBND các cấp', ap:'Chủ tịch UBND các cấp', dur:'~5d', deps:['A1.1.2:SS'],
+ leg:['Điểm b Khoản 1 Điều 25, Điều 28 Luật ĐTC số 58'], comp:'all',
+ note:'Thực hiện song song (bắt đầu cùng lúc) với việc lập BCNCTKT/Báo cáo đề xuất CTrĐT.'},
+{id:'A1.1.4', n:'Thẩm định BCNCTKT/Báo cáo đề xuất CTrĐT, nguồn vốn và khả năng cân đối vốn (đồng thời đánh giá sơ bộ tác động môi trường)',
+ docs:['Văn bản xin ý kiến các cơ quan, đơn vị liên quan','Báo cáo thẩm định BCNCTKT/Báo cáo đề xuất CTrĐT, nguồn vốn và khả năng cân đối vốn'],
+ u:'Hội đồng thẩm định (cơ quan thường trực là Sở Tài chính)/Đơn vị có chức năng', ap:'—',
+ dur:{QTQG:'~60d', A:'30d', B:'20d', C:'20d'}, deps:['A1.1.2','A1.1.3'],
+ leg:['Điểm b Khoản 1 Điều 25 Luật ĐTC số 58 (nhóm A)','Điểm b Khoản 1 Điều 28 Luật ĐTC số 58 (nhóm B, C)','Khoản 3, Khoản 5 Điều 11 Nghị định số 85'], comp:'all',
+ note:'Thời gian thẩm định: dự án nhóm A không quá 30 ngày; nhóm B, C không quá 20 ngày. Dự án QTQG do Quốc hội quyết định chủ trương – ngoài phạm vi sổ tay, thời lượng ước tính.'},
+{id:'A1.1.5', n:'Hoàn chỉnh BCNCTKT/Báo cáo đề xuất CTrĐT theo ý kiến của Hội đồng thẩm định/đơn vị có chức năng',
+ docs:['BCNCTKT/Báo cáo đề xuất CTrĐT đã hoàn chỉnh','Báo cáo tiếp thu, giải trình ý kiến thẩm định'],
+ u:'Đơn vị trực thuộc, đơn vị SNCL trực thuộc hoặc UBND cấp xã', ap:'—', dur:'~10d', deps:['A1.1.4'],
+ leg:['Điểm c Khoản 1 Điều 25, Điều 28 Luật ĐTC số 58'], comp:'all'},
+{id:'A1.1.6', n:'Trình quyết định chủ trương đầu tư',
+ docs:['Tờ trình đề nghị cấp có thẩm quyền quyết định CTrĐT','BCNCTKT nhóm A/Báo cáo đề xuất CTrĐT nhóm B, C','Báo cáo thẩm định CTrĐT dự án','Các tài liệu liên quan khác (nếu có)'],
+ u:'Hội đồng thẩm định/Đơn vị có chức năng; UBND các cấp', ap:'—', dur:'~5d', deps:['A1.1.5'],
+ leg:['Khoản 2 Điều 25, Điều 28 Luật ĐTC số 58','Điều 12 Nghị định số 85'], comp:'all'},
+{id:'A1.1.7', n:'Quyết định chủ trương đầu tư (phê duyệt BCNCTKT nhóm A/Quyết định CTrĐT dự án nhóm B, C)',
+ docs:['Nghị quyết của HĐND Thành phố quyết định CTrĐT (nhóm A)','Quyết định phê duyệt CTrĐT dự án (nhóm B, C)'],
+ u:'HĐND Thành phố (nhóm A)/UBND các cấp (nhóm B, C thuộc cấp mình quản lý)', ap:'HĐND Thành phố/UBND các cấp',
+ dur:{QTQG:'~90d', A:'~60d', B:'5wd', C:'5wd'}, deps:['A1.1.6'],
+ leg:['Khoản 2 Điều 12 Nghị định số 85'], comp:'all',
+ note:'Dự án nhóm B, C: không quá 05 ngày làm việc. Dự án nhóm A do HĐND Thành phố quyết định, thời gian phù hợp với chương trình kỳ họp (ước tính). Dự án QTQG do Quốc hội quyết định (ước tính).'},
+{id:'A1.1.8', n:'Giao chủ đầu tư dự án',
+ docs:['Quyết định giao chủ đầu tư dự án'],
+ u:'Người quyết định đầu tư', ap:'Người quyết định đầu tư', dur:'~5d', deps:['A1.1.7'],
+ leg:['Khoản 4 Điều 1 Luật Xây dựng số 62/2020/QH14'], comp:'all'},
+
+/* ---------------- A1.2 CHUẨN BỊ ĐẦU TƯ, CHUẨN BỊ DỰ ÁN ---------------- */
+{id:'A1.2.1', n:'Lập dự toán nhiệm vụ chuẩn bị đầu tư, nhiệm vụ quy hoạch (dự án ĐTC không có cấu phần xây dựng)',
+ docs:['Hồ sơ dự toán nhiệm vụ chuẩn bị đầu tư, nhiệm vụ quy hoạch'],
+ u:'Cơ quan, tổ chức được giao nhiệm vụ CBĐT, nhiệm vụ quy hoạch', ap:'—', dur:'~10d', deps:['A1.1.8'],
+ leg:['Điểm a Khoản 2 Điều 44 Luật ĐTC số 58'], comp:'kxd', g:['A','B','C'],
+ note:'Điểm đ Khoản 2 Điều 44 Luật ĐTC số 58: có thể phân cấp cho người đứng đầu cơ quan, đơn vị trực thuộc tổ chức lập, thẩm định và phê duyệt. Vốn CBĐT được thanh toán linh hoạt theo Phụ lục 1.3.'},
+{id:'A1.2.2', n:'Thẩm định dự toán nhiệm vụ chuẩn bị đầu tư, nhiệm vụ quy hoạch',
+ docs:['Tờ trình đề nghị thẩm định','Hồ sơ dự toán nhiệm vụ CBĐT, nhiệm vụ quy hoạch','Báo cáo thẩm định dự toán','Các tài liệu khác có liên quan (nếu có)'],
+ u:'Hội đồng thẩm định hoặc cơ quan chuyên môn quản lý ĐTC', ap:'—', dur:'~10d', deps:['A1.2.1'],
+ leg:['Điểm b, c Khoản 2 Điều 44 Luật ĐTC số 58'], comp:'kxd', g:['A','B','C']},
+{id:'A1.2.3', n:'Phê duyệt dự toán nhiệm vụ chuẩn bị đầu tư, nhiệm vụ quy hoạch',
+ docs:['Tờ trình phê duyệt','Hồ sơ dự toán','Báo cáo thẩm định dự toán nhiệm vụ CBĐT, nhiệm vụ quy hoạch','Quyết định phê duyệt dự toán nhiệm vụ CBĐT, nhiệm vụ quy hoạch'],
+ u:'Chủ tịch UBND các cấp', ap:'Chủ tịch UBND các cấp', dur:'~5d', deps:['A1.2.2'],
+ leg:['Điểm d Khoản 2 Điều 44 Luật ĐTC số 58'], comp:'kxd', g:['A','B','C']},
+{id:'A1.2.4', n:'Lập hồ sơ nhiệm vụ, dự toán chi phí CBĐT, CBDA (khảo sát XD; lập, thẩm định BCNCTKT, BC đề xuất CTrĐT; lập, thẩm định BCNCKT, BCKT-KT và công việc khác)',
+ docs:['Tờ trình đề nghị thẩm định','Hồ sơ nhiệm vụ, dự toán chi phí CBĐT, CBDA'],
+ u:'Cơ quan, tổ chức được giao nhiệm vụ CBDA hoặc CĐT (trường hợp đã xác định được CĐT)', ap:'—', dur:'~10d', deps:['A1.1.8'],
+ leg:['Khoản 1, 2 Điều 10 Nghị định số 10/2021/NĐ-CP'], comp:'xd', g:['A','B','C'],
+ note:'Vốn CBĐT được thanh toán linh hoạt trong tổng nguồn vốn giao cho công tác CBĐT hằng năm (Phụ lục 1.3).'},
+{id:'A1.2.5', n:'Thẩm định nhiệm vụ, dự toán chi phí CBĐT, CBDA',
+ docs:['Tờ trình đề nghị thẩm định','Hồ sơ dự toán chi phí CBĐT, CBDA','Báo cáo kết quả thẩm định','Các tài liệu khác có liên quan'],
+ u:'Cơ quan, tổ chức được giao nhiệm vụ CBDA/CĐT (theo phân cấp)', ap:'—', dur:'~7d', deps:['A1.2.4'],
+ leg:['Khoản 1, 2 Điều 10 Nghị định số 10'], comp:'xd', g:['A','B','C']},
+{id:'A1.2.6', n:'Phê duyệt nhiệm vụ, dự toán chi phí CBĐT, CBDA',
+ docs:['Quyết định phê duyệt nhiệm vụ, dự toán chi phí CBĐT, CBDA'],
+ u:'Người đứng đầu cơ quan/CĐT được giao (theo phân cấp)', ap:'Người quyết định đầu tư hoặc người được phân cấp', dur:'~5d', deps:['A1.2.5'],
+ leg:['Khoản 1, 2 Điều 10 Nghị định số 10'], comp:'xd', g:['A','B','C']},
+{id:'A1.2.7', n:'Lập hồ sơ dự toán chi phí CBDA dự án QTQG sử dụng vốn ĐTC/dự toán thuê tư vấn nước ngoài thực hiện công việc CBDA',
+ docs:['Tờ trình','Hồ sơ dự toán chi phí KSXD; lập, thẩm định BCNCTKT, BCNCKT và các công việc cần thiết khác'],
+ u:'Đơn vị trực thuộc', ap:'—', dur:'~15d', deps:['A1.1.8'],
+ leg:['Khoản 3, 4 Điều 10; Khoản 4 Điều 32 Nghị định số 10','Điểm d Khoản 1 Điều 12 Nghị định số 144/2025/NĐ-CP'], comp:'all', g:['QTQG']},
+{id:'A1.2.8', n:'Thẩm định dự toán chi phí CBDA dự án QTQG',
+ docs:['Báo cáo thẩm định dự toán chi phí CBDA'],
+ u:'Hội đồng thẩm định', ap:'—', dur:'~15d', deps:['A1.2.7'],
+ leg:['Khoản 1, 2 Điều 44 Luật ĐTC số 58','Khoản 2 Điều 12 Quy định ban hành kèm Quyết định số 15/2022/QĐ-UBND'], comp:'all', g:['QTQG']},
+{id:'A1.2.9', n:'Phê duyệt dự toán chi phí CBDA dự án QTQG',
+ docs:['Quyết định phê duyệt dự toán chi phí CBDA'],
+ u:'Thủ tướng Chính phủ', ap:'Thủ tướng Chính phủ', dur:'~15d', deps:['A1.2.8'],
+ leg:['Khoản 1, 2 Điều 44 Luật ĐTC số 58'], comp:'all', g:['QTQG']},
+{id:'A1.2.10', n:'Lập Tờ trình phê duyệt KHLCNT bước CBĐT, CBDA (các gói thầu cần thực hiện trước khi phê duyệt dự án)',
+ docs:['Tờ trình phê duyệt KHLCNT (căn cứ lập KHLCNT; nội dung KHLCNT; tài liệu kèm theo văn bản trình)'],
+ u:'Đơn vị thuộc CĐT (đơn vị được giao nhiệm vụ CBDA khi chưa xác định được CĐT)', ap:'—', dur:'~5d', deps:['A1.2.3','A1.2.6','A1.2.9'],
+ leg:['Điều 37; Khoản 1 Điều 38; Điều 39 Luật Đấu thầu năm 2023','Khoản 2 Điều 4 Thông tư số 79/2025/TT-BTC'], comp:'all'},
+{id:'A1.2.11', n:'Phê duyệt KHLCNT bước CBĐT, CBDA',
+ docs:['Quyết định phê duyệt KHLCNT'],
+ u:'CĐT (hoặc người đứng đầu đơn vị được giao nhiệm vụ CBDA)', ap:'CĐT', dur:'~10d', deps:['A1.2.10'],
+ leg:['Điều 39; Khoản 2 Điều 40 Luật Đấu thầu năm 2023','Khoản 2 Điều 4 Thông tư số 79'], comp:'all',
+ note:'Người có thẩm quyền quy định thời gian phê duyệt (quy định cũ tối đa 10 ngày) – đặt 10 ngày ước tính.'},
+{id:'A1.2.12', n:'Đăng tải quyết định phê duyệt KHLCNT lên Hệ thống mạng đấu thầu quốc gia',
+ docs:['Quyết định phê duyệt KHLCNT đăng tải trên Hệ thống mạng ĐTQG'],
+ u:'CĐT (người được giao thực hiện)', ap:'—', dur:'5wd', deps:['A1.2.11'],
+ leg:['Điểm a Khoản 1; Khoản 4 Điều 8 Luật Đấu thầu năm 2023'], comp:'all',
+ note:'Không muộn hơn 05 ngày làm việc kể từ ngày văn bản được ban hành.'},
+{id:'A1.2.13', n:'Lựa chọn nhà thầu tư vấn khảo sát, thiết kế, lập BCNCKT, thẩm tra… bước CBĐT, CBDA',
+ docs:['Hồ sơ yêu cầu/Hồ sơ mời thầu','Báo cáo đánh giá HSĐX/HSDT','Quyết định phê duyệt kết quả LCNT','Hợp đồng tư vấn'],
+ u:'CĐT, Tổ chuyên gia, Tổ thẩm định', ap:'CĐT', dur:'45d', deps:['A1.2.12'],
+ leg:['Luật Đấu thầu năm 2023','Khoản 3 Điều 79 Nghị định số 214/2025/NĐ-CP (Phụ lục 3)'], comp:'all',
+ note:'Thực hiện theo KHLCNT được duyệt và quy trình tại Phụ lục 3. Thời lượng mặc định theo thời hạn tối đa của chỉ định thầu thông thường (không quá 45 ngày từ ngày phê duyệt HSYC đến ngày ký hợp đồng).'},
+{id:'A1.2.14', n:'Tổ chức khảo sát, đo đạc phục vụ lập dự án',
+ docs:['Nhiệm vụ khảo sát','Báo cáo kết quả khảo sát, đo đạc'],
+ u:'CĐT, đơn vị tư vấn khảo sát', ap:'CĐT', dur:'~30d', deps:['A1.2.13'], leg:['Luật Xây dựng năm 2014'], comp:'xd'},
+{id:'A1.2.15', n:'Lập, thẩm định, phê duyệt chỉ giới đường đỏ (khu vực chưa có QHCT 1/500)/Cung cấp thông tin chỉ giới đường đỏ, số liệu HTKT (khu vực đã có QHCT 1/500)',
+ docs:['Hồ sơ chỉ giới đường đỏ','Văn bản cung cấp thông tin chỉ giới đường đỏ, số liệu hạ tầng kỹ thuật'],
+ u:'CĐT, Viện Quy hoạch – Xây dựng Hà Nội (bước 2a); Sở QHKT, UBND cấp xã (bước 2b)', ap:'Sở QHKT/UBND cấp xã', dur:'~30d', deps:['A1.2.14:SS+10'],
+ leg:['Mục I.2, Bước 4 (2a, 2b) Sổ tay'], comp:'xd', note:'Bắt đầu sau khi khảo sát, đo đạc triển khai được 10 ngày (ước tính).'},
+{id:'A1.2.16', n:'Chấp thuận quy hoạch tổng mặt bằng',
+ docs:['Hồ sơ đề nghị chấp thuận QH TMB','Văn bản chấp thuận QH TMB'],
+ u:'Sở QHKT, UBND cấp xã', ap:'Sở QHKT/UBND cấp xã', dur:'~20d', deps:['A1.2.15'], leg:['Mục I.2, Bước 4 (3) Sổ tay'], comp:'xd'},
+{id:'A1.2.17', n:'Thi tuyển phương án kiến trúc (nếu có)',
+ docs:['Kế hoạch, quy chế thi tuyển','Kết quả thi tuyển phương án kiến trúc'],
+ u:'CĐT, Hội đồng tổ chức thi tuyển; UBND Thành phố', ap:'UBND Thành phố', dur:'~60d', deps:['A1.2.16'], leg:['Mục I.2, Bước 4 (4a) Sổ tay'], comp:'xd', cond:true},
+{id:'A1.2.18', n:'Chấp thuận phương án kiến trúc',
+ docs:['Văn bản chấp thuận phương án kiến trúc'],
+ u:'Sở QHKT', ap:'Sở QHKT', dur:'~15d', deps:['A1.2.16','A1.2.17'], leg:['Mục I.2, Bước 4 (4b) Sổ tay'], comp:'xd'},
+{id:'A1.2.19', n:'Thỏa thuận cấp điện, cấp nước, thoát nước; đấu nối giao thông; thỏa thuận chiều cao tĩnh không',
+ docs:['Văn bản thỏa thuận cấp điện, cấp nước, thoát nước','Văn bản thỏa thuận đấu nối giao thông','Văn bản thỏa thuận chiều cao tĩnh không'],
+ u:'Các doanh nghiệp quản lý hệ thống HTKT; đơn vị quản lý hệ thống giao thông theo phân cấp; Bộ Quốc phòng', ap:'—', dur:'~20d', deps:['A1.2.15'],
+ leg:['Mục I.2, Bước 4 (5) Sổ tay'], comp:'xd', note:'Song song với chấp thuận QH TMB và phương án kiến trúc.'},
+{id:'A1.2.20', n:'Lập báo cáo đánh giá tác động môi trường (ĐTM)',
+ docs:['Báo cáo đánh giá tác động môi trường'],
+ u:'CĐT; đơn vị tư vấn', ap:'—', dur:'~30d', deps:['A1.2.14'], leg:['Điều 30 (đối tượng phải ĐTM), Điều 31, 32, 33 Luật Bảo vệ môi trường 2020'], comp:'xd', env:'DTM'},
+{id:'A1.2.21', n:'Thẩm định và phê duyệt kết quả thẩm định báo cáo ĐTM',
+ docs:['Quyết định phê duyệt kết quả thẩm định báo cáo ĐTM'],
+ u:'Bộ NN&MT; Sở NN&MT', ap:'Bộ NN&MT/Sở NN&MT', dur:'~45d', deps:['A1.2.20'], leg:['Điều 34, 35, 36 Luật Bảo vệ môi trường 2020'], comp:'xd', env:'DTM'},
+{id:'A1.2.22', n:'Lập báo cáo đề xuất cấp Giấy phép môi trường',
+ docs:['Báo cáo đề xuất cấp Giấy phép môi trường'],
+ u:'CĐT; đơn vị tư vấn', ap:'—', dur:'~30d', deps:['A1.2.14'], leg:['Điều 39 (đối tượng phải có GPMT), Điều 40 Luật Bảo vệ môi trường 2020'], comp:'xd', env:'GPMT'},
+{id:'A1.2.23', n:'Thẩm định và cấp Giấy phép môi trường',
+ docs:['Giấy phép môi trường'],
+ u:'Bộ NN&MT; Sở NN&MT', ap:'Bộ NN&MT/Sở NN&MT', dur:'~30d', deps:['A1.2.22'], leg:['Điều 41 Luật Bảo vệ môi trường 2020'], comp:'xd', env:'GPMT'},
+{id:'A1.2.24', n:'Lập hồ sơ đăng ký môi trường',
+ docs:['Hồ sơ đăng ký môi trường'],
+ u:'CĐT', ap:'—', dur:'~10d', deps:['A1.2.14'], leg:['Điều 49 Luật Bảo vệ môi trường 2020'], comp:'xd', env:'DKMT'},
+{id:'A1.2.25', n:'Tiếp nhận đăng ký môi trường',
+ docs:['Phiếu tiếp nhận đăng ký môi trường'],
+ u:'UBND xã/phường', ap:'UBND xã/phường', dur:'~5d', deps:['A1.2.24'], leg:['Điều 49 Luật Bảo vệ môi trường 2020'], comp:'xd', env:'DKMT'},
+{id:'A1.2.26', n:'Tham gia ý kiến đối với thiết kế cơ sở và giải pháp phòng cháy, chữa cháy của dự án',
+ docs:['Văn bản đề nghị góp ý giải pháp PCCC','Văn bản góp ý về giải pháp PCCC đối với TKCS'],
+ u:'CĐT; Cục CS PCCC&CNCH – Bộ Công an (nhóm A)/Phòng CS PCCC&CNCH – Công an TP (nhóm B, C)', ap:'Cơ quan Công an PCCC',
+ dur:{QTQG:'~10d', A:'10d', B:'5d', C:'5d'}, deps:['A1.2.18','A1.2.19'],
+ leg:['Khoản 10, 11 Điều 13 Nghị định số 136 (theo Sổ tay)'], comp:'xd',
+ note:'Nhóm A: không quá 10 ngày; nhóm B, C: không quá 5 ngày. QTQG: ước tính như nhóm A.'},
+{id:'A1.2.27', n:'Hoàn thiện BCNCKT/BCKT-KT đầu tư xây dựng (hoặc hồ sơ dự án không có cấu phần XD)',
+ docs:['Báo cáo nghiên cứu khả thi/Báo cáo kinh tế – kỹ thuật','Hồ sơ thiết kế cơ sở','Thuyết minh, tổng mức đầu tư'],
+ u:'CĐT, đơn vị tư vấn lập BCNCKT', ap:'—', dur:{QTQG:'~60d', A:'~45d', B:'~30d', C:'~20d'},
+ deps:['A1.2.13','A1.2.21','A1.2.23','A1.2.25','A1.2.26'],
+ leg:['Điều 11 Nghị định số 15 (theo Sổ tay)'], comp:'all',
+ note:'Phụ thuộc đa điều kiện: phải hoàn thành LCNT tư vấn, thủ tục môi trường (ĐTM/GPMT/ĐKMT), góp ý PCCC (và qua đó QH TMB, phương án kiến trúc, thỏa thuận đấu nối).'},
+{id:'A1.2.28', n:'Tiếp nhận hồ sơ trình thẩm định BCNCKT/BCKT-KT',
+ docs:['Tờ trình thẩm định dự án của CĐT','Hồ sơ dự án','Các tài liệu, văn bản có liên quan'],
+ u:'Cơ quan chủ trì thẩm định: Sở quản lý XDCT chuyên ngành/Phòng Kinh tế (Kinh tế – Hạ tầng và Đô thị) cấp xã', ap:'—', dur:'~3d', deps:['A1.2.27'],
+ leg:['Các Điều 56 ÷ 59 Luật Xây dựng năm 2014','Khoản 13 ÷ 16 Điều 1 Luật Xây dựng số 62'], comp:'all',
+ alt:{kxd:{u:'Hội đồng thẩm định/Cơ quan chuyên môn quản lý ĐTC', leg:['Luật ĐTC số 58 (dự án không có cấu phần xây dựng)']}}},
+{id:'A1.2.29', n:'Lấy ý kiến tham gia thẩm định của các sở, ngành liên quan',
+ docs:['Văn bản xin ý kiến','Văn bản trả lời của các sở, ngành'],
+ u:'Cơ quan chủ trì thẩm định; các sở, ngành liên quan', ap:'—',
+ dur:{QTQG:'~25d', A:'25d', B:'15d', C:'10d'}, deps:['A1.2.28'],
+ leg:['Điều 7 Nghị định số 10','Các Điều 12 ÷ 17 Nghị định số 15'], comp:'all',
+ note:'Thời gian có văn bản trả lời: nhóm A không quá 25 ngày; nhóm B không quá 15 ngày; nhóm C không quá 10 ngày. Thực hiện song song trong thời gian thẩm định.'},
+{id:'A1.2.30', n:'Thẩm định dự án: tổng hợp ý kiến, lập Báo cáo kết quả thẩm định BCNCKT/BCKT-KT',
+ docs:['Báo cáo kết quả thẩm định dự án'],
+ u:'Cơ quan chủ trì thẩm định', ap:'—', dur:{QTQG:'~40d', A:'40d', B:'30d', C:'20d'}, deps:['A1.2.28'],
+ leg:['Điều 14 Quy định ban hành kèm QĐ số 15/2022/QĐ-UBND','Khoản 16 Điều 1 Luật Xây dựng số 62'], comp:'all',
+ note:'Thời gian thẩm định: nhóm A không quá 40 ngày; nhóm B không quá 30 ngày; nhóm C không quá 20 ngày (QTQG: ước tính như nhóm A).'},
+{id:'A1.2.31', n:'Điều chỉnh chủ trương đầu tư dự án (trường hợp quy định tại Khoản 1 Điều 11 NĐ số 40 – nếu có)',
+ docs:['Hồ sơ trình cấp có thẩm quyền quyết định điều chỉnh CTrĐT','Quyết định điều chỉnh CTrĐT'],
+ u:'CĐT; cơ quan chuyên môn quản lý ĐTC', ap:'Cấp có thẩm quyền quyết định CTrĐT', dur:'~30d', deps:['A1.2.30'],
+ leg:['Khoản 3 Điều 37 Luật ĐTC số 58','Khoản 1, 2 Điều 14 Nghị định số 85'], comp:'all', cond:true},
+{id:'A1.2.32', n:'Trình duyệt quyết định đầu tư dự án',
+ docs:['Tờ trình phê duyệt dự án','Báo cáo kết quả thẩm định','Dự thảo quyết định phê duyệt dự án'],
+ u:'Cơ quan chủ trì thẩm định', ap:'—', dur:'~3d', deps:['A1.2.29','A1.2.30','A1.2.31'],
+ leg:['Khoản 1 Điều 60 Luật Xây dựng năm 2014'], comp:'all'},
+{id:'A1.2.33', n:'Phê duyệt dự án (Quyết định đầu tư)',
+ docs:['Quyết định phê duyệt dự án đầu tư xây dựng/BCKT-KT'],
+ u:'Chủ tịch UBND các cấp/Thủ trưởng cơ quan được ủy quyền quyết định đầu tư (nhóm C)', ap:'Chủ tịch UBND các cấp',
+ dur:{QTQG:'~7d', A:'7d', B:'5d', C:'5d'}, deps:['A1.2.32'],
+ leg:['Khoản 1 Điều 60 Luật Xây dựng năm 2014','Khoản 17 Điều 1 Luật Xây dựng số 62','Điều 22 Nghị định số 175/2024/NĐ-CP','Điều 17 Quy định ban hành kèm QĐ số 15','Quyết định số 4995/QĐ-UBND ngày 06/10/2025 (ủy quyền Chủ tịch UBND cấp xã)'], comp:'all',
+ note:'Nhóm A không quá 07 ngày; nhóm B, C không quá 05 ngày. Chủ tịch UBND Thành phố ủy quyền Chủ tịch UBND cấp xã phê duyệt dự án nhóm B (công trình cấp III trở xuống), nhóm C do UBND cấp xã làm CĐT (đến hết 31/12/2025).'},
+
+/* ---------------- A1.3 KẾ HOẠCH VỐN ĐẦU TƯ CÔNG ---------------- */
+{id:'A1.3.1', n:'Đề xuất, tổng hợp nhu cầu đưa dự án vào Kế hoạch ĐTC trung hạn (vòng 1 – vòng 3)',
+ docs:['Văn bản đề xuất nhu cầu KH ĐTC trung hạn chi tiết theo nguồn vốn, mức vốn từng dự án','Báo cáo tổng hợp nhu cầu KH ĐTC trung hạn gửi Bộ Tài chính','Tờ trình UBND trình HĐND cho ý kiến'],
+ u:'CĐT; Sở Tài chính; UBND Thành phố/UBND cấp xã', ap:'HĐND cho ý kiến', dur:'~60d', deps:['A1.1.7'],
+ leg:['Khoản 4, 7 Điều 43 Nghị định số 85 (sửa đổi tại Khoản 10 Điều 1 Nghị định số 275/2025/NĐ-CP)','Khoản 4, 6 Điều 59 Luật ĐTC số 58'], comp:'all',
+ note:'Mốc pháp định (Phụ lục 1.1): UBND cấp xã lập dự kiến KH trung hạn trước 31/7 năm thứ năm; Sở Tài chính tổng hợp gửi Bộ Tài chính trước 30/8 năm thứ năm; trình HĐND Thành phố trước 10/3 năm thứ nhất giai đoạn sau. Thời lượng trên là ước tính cho riêng hồ sơ của dự án.'},
+{id:'A1.3.2', n:'HĐND ban hành Nghị quyết KH ĐTC trung hạn; UBND giao KH ĐTC trung hạn cho dự án',
+ docs:['Nghị quyết HĐND về KH ĐTC trung hạn','Quyết định của UBND giao KH ĐTC trung hạn'],
+ u:'Sở Tài chính tham mưu; HĐND, UBND Thành phố/cấp xã', ap:'HĐND; UBND các cấp', dur:'30d', deps:['A1.3.1'],
+ leg:['Điểm a, b, c Khoản 9 Điều 59 Luật ĐTC số 58 (sửa đổi tại điểm d Khoản 27 Điều 7 Luật số 90)'], comp:'all',
+ note:'UBND giao KH trung hạn trong thời hạn 30 ngày kể từ ngày HĐND ban hành Nghị quyết.'},
+{id:'A1.3.3', n:'Lập, tổng hợp dự kiến KH ĐTC hằng năm cho dự án (vòng 1, vòng 2)',
+ docs:['Báo cáo nhu cầu KH ĐTC vốn NSNN hằng năm','Dự kiến KH ĐTC năm sau (danh mục, mức vốn từng dự án)'],
+ u:'CĐT; Sở Tài chính; UBND Thành phố/UBND cấp xã', ap:'—', dur:'~50d', deps:['A1.3.2','A1.2.33'],
+ leg:['Khoản 4, 6, 7 Điều 44 Nghị định số 85 (sửa đổi tại Khoản 11 Điều 1 Nghị định số 275)'], comp:'all',
+ note:'Mốc pháp định (Phụ lục 1.2): vòng 1 gửi Bộ Tài chính trước 10/7; vòng 2 trước 01/9 hằng năm.'},
+{id:'A1.3.4', n:'HĐND các cấp phê duyệt KH ĐTC năm sau (danh mục và mức vốn từng dự án)',
+ docs:['Tờ trình của UBND','Nghị quyết HĐND phê duyệt KH ĐTC hằng năm'],
+ u:'UBND Thành phố; UBND cấp xã', ap:'HĐND Thành phố; HĐND cấp xã', dur:'~30d', deps:['A1.3.3'],
+ leg:['Điểm a, b Khoản 7 Điều 60 Luật ĐTC số 58','Khoản 6 Điều 44 Nghị định số 85'], comp:'all', note:'Tại kỳ họp cuối năm của HĐND các cấp.'},
+{id:'A1.3.5', n:'Giao KH ĐTC năm cho dự án; nhập dự toán trên TABMIS',
+ docs:['Quyết định giao kế hoạch vốn ĐTC năm','Dự toán nhập trên hệ thống TABMIS'],
+ u:'UBND các cấp; Sở Tài chính/KBNN (nhập dự toán)', ap:'UBND các cấp', dur:'~15d', deps:['A1.3.4'],
+ leg:['Điểm c Khoản 7 Điều 60 Luật ĐTC số 58','Khoản 10 Điều 44 Nghị định số 85 (sửa đổi tại điểm h Khoản 11 Điều 1 Nghị định số 275)'], comp:'all',
+ note:'Trước ngày 31/12 hằng năm. Các cơ chế thanh toán linh hoạt (vốn CBĐT, BT-HT-TĐC, quy hoạch, lập TK-DT sau TKCS, quyết toán) theo Phụ lục 1.3: CĐT gửi đề xuất đến Sở Tài chính; Sở Tài chính thông báo kế hoạch vốn tạm ứng và phân bổ trên TABMIS; KBNN Khu vực I giải ngân.'},
+
+/* ---------------- A2.1 CHUẨN BỊ THỰC HIỆN DỰ ÁN ---------------- */
+{id:'A2.1.1', n:'(1a) Lập nhiệm vụ khảo sát, thiết kế; phương án khảo sát triển khai sau TKCS (bao gồm công việc phục vụ GPMB)',
+ docs:['Nhiệm vụ khảo sát, thiết kế xây dựng','Phương án kỹ thuật khảo sát'],
+ u:'CĐT, đơn vị tư vấn', ap:'—', dur:'~10d', deps:['A1.2.33'],
+ leg:['Điều 74 Luật Xây dựng năm 2014','Các Điều 29 ÷ 34 Nghị định số 175'], comp:'xd'},
+{id:'A2.1.2', n:'(1a) Thẩm định, phê duyệt nhiệm vụ KSTK xây dựng triển khai sau TKCS, bao gồm dự toán',
+ docs:['Quyết định phê duyệt nhiệm vụ, dự toán khảo sát, thiết kế'],
+ u:'CĐT', ap:'CĐT', dur:'~7d', deps:['A2.1.1'],
+ leg:['Điều 76 Luật Xây dựng năm 2014','Điều 14 Nghị định số 10'], comp:'xd'},
+{id:'A2.1.3', n:'(2) Lập Tờ trình phê duyệt KH tổng thể LCNT/KHLCNT một số hoặc tổng thể các gói thầu giai đoạn THDA',
+ docs:['Tờ trình phê duyệt KHLCNT gồm 04 phần: phần công việc đã thực hiện; không áp dụng được hình thức LCNT; thuộc KHLCNT; chưa đủ điều kiện lập KHLCNT'],
+ u:'CĐT', ap:'—', dur:'~7d', deps:['A2.1.2','A1.2.33'],
+ leg:['Các Điều 36, 37, 38, 39 Luật Đấu thầu năm 2023','Khoản 2 Điều 4 Thông tư số 79'], comp:'all'},
+{id:'A2.1.4', n:'(2) Phê duyệt KHLCNT một số hoặc các gói thầu giai đoạn THDA',
+ docs:['Quyết định phê duyệt KHLCNT'],
+ u:'CĐT', ap:'CĐT', dur:'~10d', deps:['A2.1.3'],
+ leg:['Điều 40 Luật Đấu thầu năm 2023 (sửa đổi tại điểm a, b, c Khoản 22 Điều 1 Luật số 90)','Khoản 2 Điều 4 Thông tư số 79'], comp:'all'},
+{id:'A2.1.5', n:'(2) Đăng tải quyết định phê duyệt KH tổng thể LCNT/KHLCNT lên Hệ thống mạng ĐTQG',
+ docs:['Quyết định phê duyệt KHLCNT đăng tải trên Hệ thống mạng ĐTQG'],
+ u:'CĐT', ap:'—', dur:'5wd', deps:['A2.1.4'],
+ leg:['Khoản 6 Điều 14 Nghị định số 24 (theo Sổ tay)','Khoản 1 Điều 7, Khoản 4 Điều 8 Luật Đấu thầu năm 2023'], comp:'all',
+ note:'Không muộn hơn 05 ngày làm việc kể từ ngày văn bản được ban hành.'},
+{id:'A2.1.6', n:'(3) Lựa chọn nhà thầu khảo sát XD, tư vấn thiết kế, tư vấn thẩm tra sau TKCS và phục vụ công tác GPMB',
+ docs:['Hồ sơ yêu cầu/Hồ sơ mời thầu','Báo cáo đánh giá','Quyết định phê duyệt kết quả LCNT','Hợp đồng tư vấn'],
+ u:'CĐT, Tổ chuyên gia, Tổ thẩm định', ap:'CĐT', dur:'45d', deps:['A2.1.5'],
+ leg:['Luật Đấu thầu năm 2023','Khoản 3 Điều 79 Nghị định số 214 (Phụ lục 3)'], comp:'xd',
+ note:'Theo KHLCNT được duyệt và quy trình LCNT tại Phụ lục 3; thời lượng mặc định theo thời hạn tối đa chỉ định thầu thông thường (45 ngày).'},
+{id:'A2.1.7', n:'(4a) Khảo sát, lập hồ sơ TKXD – dự toán triển khai sau TKCS (gồm KSTK – DT di chuyển công trình ngầm, nổi; đo đạc, cắm mốc phục vụ GPMB)',
+ docs:['Báo cáo kết quả khảo sát xây dựng','Hồ sơ thiết kế xây dựng triển khai sau TKCS','Dự toán xây dựng','Tờ trình thẩm định thiết kế'],
+ u:'CĐT, đơn vị tư vấn', ap:'—', dur:{QTQG:'~120d', A:'~90d', B:'~60d', C:'~45d'}, deps:['A2.1.6'],
+ leg:['Các Điều 79, 80 Luật Xây dựng năm 2014','Các Điều 31, 33, 34 Nghị định số 175','Các Điều 11, 12 Nghị định số 10'], comp:'xd',
+ note:'Vốn lập TKKT, TKBVTC, dự toán được thanh toán linh hoạt theo Phụ lục 1.3.'},
+{id:'A2.1.8', n:'(4a) Thẩm định thiết kế xây dựng triển khai sau TKCS của chủ đầu tư',
+ docs:['Báo cáo kết quả thẩm định thiết kế của CĐT (tổng hợp kết quả thẩm định của cơ quan chuyên môn về XD)'],
+ u:'CĐT', ap:'—', dur:'~15d', deps:['A2.1.7'],
+ leg:['Điều 82, 83 Luật Xây dựng năm 2014 (sửa đổi tại Khoản 24, 25 Điều 1 Luật số 62)','Điều 43 Nghị định số 175'], comp:'xd'},
+{id:'A2.1.9', n:'(4a) Thẩm định thiết kế xây dựng triển khai sau TKCS của cơ quan chuyên môn về xây dựng',
+ docs:['Văn bản thông báo kết quả thẩm định thiết kế của cơ quan chuyên môn về XD'],
+ u:'Sở Xây dựng/Sở quản lý công trình xây dựng chuyên ngành', ap:'—', dur:{cap:{DB_I:'40d', II_III:'30d', KHAC:'20d'}}, deps:['A2.1.7'],
+ leg:['Khoản 2 Điều 83a Luật Xây dựng năm 2014 (sửa đổi tại Khoản 26 Điều 1 Luật số 62)','Các Điều 43 ÷ 47 Nghị định số 175'], comp:'xd',
+ note:'Không quá 40 ngày (công trình cấp I, cấp đặc biệt); 30 ngày (cấp II, cấp III); 20 ngày (công trình còn lại). Song song với thẩm định của CĐT.'},
+{id:'A2.1.10', n:'(4a) Phê duyệt thiết kế xây dựng triển khai sau TKCS và dự toán',
+ docs:['Quyết định phê duyệt thiết kế xây dựng triển khai sau TKCS và dự toán'],
+ u:'CĐT', ap:'CĐT', dur:'~5d', deps:['A2.1.8','A2.1.9'],
+ leg:['Khoản 8 Điều 82 Luật Xây dựng năm 2014 (sửa đổi tại Khoản 24 Điều 1 Luật số 62)','Điều 48 Nghị định số 175','Điều 14 Nghị định số 10'], comp:'xd'},
+
+/* ---------------- A2.2 BỒI THƯỜNG, HỖ TRỢ, TÁI ĐỊNH CƯ – GPMB (PHỤ LỤC 2) ---------------- */
+{id:'A2.2.1', n:'(1b-B1) Giao nhiệm vụ thực hiện bồi thường, hỗ trợ, tái định cư cho Ban QLDA đầu tư – hạ tầng xã/phường',
+ docs:['Quyết định giao nhiệm vụ thực hiện bồi thường, hỗ trợ, tái định cư'],
+ u:'Phòng Kinh tế/Kinh tế – Hạ tầng và Đô thị tham mưu', ap:'Chủ tịch UBND xã/phường', dur:'~5d', deps:['A2.1.1:SS'],
+ leg:['Phụ lục 2 – Bước 1'], comp:'xd', gp:true,
+ note:'Bước 1b thực hiện song song (bắt đầu cùng lúc) với bước 1a lập nhiệm vụ KSTK.'},
+{id:'A2.2.2', n:'(1b-B2) Bàn giao hồ sơ về dự án, quy hoạch, mốc giới, phạm vi GPMB',
+ docs:['Biên bản bàn giao hồ sơ dự án, quy hoạch, mốc giới, phạm vi GPMB'],
+ u:'CĐT bàn giao cho chính quyền địa phương và đơn vị thực hiện nhiệm vụ BT, HT, TĐC', ap:'—', dur:'~5d', deps:['A2.2.1'],
+ leg:['Khoản 1 Điều 22 và Khoản 1 Điều 26 Quyết định số 56/2024/QĐ-UBND'], comp:'xd', gp:true},
+{id:'A2.2.3', n:'(1b-B3) Thành lập Hội đồng bồi thường, hỗ trợ, tái định cư và Tổ công tác',
+ docs:['Quyết định thành lập Hội đồng BT, HT, TĐC','Quyết định thành lập Tổ công tác'],
+ u:'Đơn vị thực hiện nhiệm vụ BT, HT, TĐC trình; Phòng Kinh tế tham mưu', ap:'Chủ tịch UBND xã/phường', dur:'~5d', deps:['A2.2.1'],
+ leg:['Điểm c Khoản 2 Điều 86 Luật Đất đai 2024','Điểm a Khoản 2 Điều 5 Nghị định số 151/2025/NĐ-CP'], comp:'xd', gp:true},
+{id:'A2.2.4', n:'(1b-B4) Lập, thẩm định, phê duyệt dự toán chi phí phục vụ bồi thường, hỗ trợ, tái định cư',
+ docs:['Dự toán chi phí cắm mốc, đo đạc lập hồ sơ kỹ thuật thửa đất, bản đồ phục vụ GPMB','Dự toán chi phí tổ chức thực hiện BT, HT, TĐC','Dự toán chi phí tư vấn xác định mức đền bù công trình HTKT, HTXH','Báo cáo thẩm định','Quyết định phê duyệt dự toán chi phí phục vụ BT, HT, TĐC'],
+ u:'CĐT lập; Phòng Kinh tế/Kinh tế – Hạ tầng và Đô thị thẩm định', ap:'Chủ tịch UBND xã/phường', dur:'~15d', deps:['A2.2.2','A2.2.3'],
+ leg:['Điều 27, 28 Nghị định số 88/2024/NĐ-CP','Điểm a Khoản 2 Điều 5 Nghị định số 10 (sửa đổi bởi Khoản 1 Điều 10 Nghị định số 35/2023/NĐ-CP)','Khoản 4 Điều 22 Quyết định số 56/2024/QĐ-UBND'], comp:'xd', gp:true},
+{id:'A2.2.5', n:'(1b-B5) Xây dựng kế hoạch thu hồi đất',
+ docs:['Kế hoạch thu hồi đất, điều tra, khảo sát, đo đạc, kiểm đếm'],
+ u:'Đơn vị, tổ chức thực hiện nhiệm vụ BT, HT, TĐC', ap:'—', dur:'~10d', deps:['A2.2.2'],
+ leg:['Điều 28 Nghị định số 102/2024/NĐ-CP','Mục IV phần II Phụ lục I Nghị định số 151/2025/NĐ-CP','Điều 80 Luật Đất đai 2024'], comp:'xd', gp:true},
+{id:'A2.2.6', n:'(1b-B6) Tổ chức họp với người có đất trong khu vực thu hồi',
+ docs:['Biên bản họp phổ biến, tiếp nhận ý kiến về thu hồi đất, BT, HT, TĐC'],
+ u:'UBND cấp xã chủ trì; UBMTTQ cùng cấp; đơn vị thực hiện BT, HT, TĐC', ap:'—', dur:'~5d', deps:['A2.2.5','A2.2.3'],
+ leg:['Khoản 1 Điều 87 Luật Đất đai 2024'], comp:'xd', gp:true},
+{id:'A2.2.7', n:'(1b-B7) Ban hành, gửi và niêm yết Thông báo thu hồi đất',
+ docs:['Thông báo thu hồi đất','Danh sách người có đất thu hồi niêm yết tại trụ sở UBND cấp xã'],
+ u:'UBND cấp xã nơi có đất thu hồi', ap:'Chủ tịch UBND cấp xã', dur:'~7d', deps:['A2.2.6'],
+ leg:['Điểm a, b Khoản 2 Điều 87 Luật Đất đai 2024','Điểm c Khoản 1 Điều 5 Nghị định số 151/2025/NĐ-CP'], comp:'xd', gp:true},
+{id:'A2.2.8', n:'(1b-B8) Điều tra, khảo sát, đo đạc, kiểm đếm; xác định nguồn gốc đất, tài sản và thiệt hại',
+ docs:['Biên bản điều tra, khảo sát, ghi nhận hiện trạng, đo đạc, kiểm đếm','Hồ sơ xác định nguồn gốc đất, tài sản gắn liền với đất'],
+ u:'Đơn vị thực hiện BT, HT, TĐC; UBND cấp xã; người có đất thu hồi', ap:'—', dur:'~30d', deps:['A2.2.7','A2.2.4'],
+ leg:['Khoản 2 Điều 87 Luật Đất đai 2024','Mục IV phần II Phụ lục I Nghị định số 151/2025/NĐ-CP'], comp:'xd', gp:true},
+{id:'A2.2.9', n:'(1b-B8) Vận động, thuyết phục (15 ngày); quá 10 ngày ban hành quyết định kiểm đếm bắt buộc, cưỡng chế (nếu người có đất không phối hợp)',
+ docs:['Văn bản vận động, thuyết phục','Quyết định kiểm đếm bắt buộc','Quyết định cưỡng chế thực hiện quyết định kiểm đếm bắt buộc'],
+ u:'UBND cấp xã; UBMTTQ cấp xã; đơn vị thực hiện BT, HT, TĐC', ap:'Chủ tịch UBND cấp xã', dur:'25d', deps:['A2.2.7'],
+ leg:['Điểm đ Khoản 2 Điều 87, Khoản 3 Điều 88 Luật Đất đai 2024','Điểm b, c Khoản 2 Điều 5 Nghị định số 151/2025/NĐ-CP'], comp:'xd', gp:true, cond:true,
+ note:'Vận động 15 ngày + 10 ngày kể từ ngày kết thúc vận động = 25 ngày.'},
+{id:'A2.2.10', n:'(1b-B9) Lập phương án bồi thường, hỗ trợ, tái định cư',
+ docs:['Dự thảo phương án bồi thường, hỗ trợ, tái định cư'],
+ u:'Đơn vị, tổ chức thực hiện nhiệm vụ BT, HT, TĐC', ap:'—', dur:'~20d', deps:['A2.2.8','A2.2.9'],
+ leg:['Điểm a Khoản 3 Điều 87 Luật Đất đai 2024'], comp:'xd', gp:true},
+{id:'A2.2.11', n:'(1b-B10) Niêm yết công khai phương án bồi thường, hỗ trợ, tái định cư',
+ docs:['Biên bản niêm yết công khai phương án tại trụ sở UBND cấp xã, điểm sinh hoạt khu dân cư'],
+ u:'Đơn vị thực hiện BT, HT, TĐC; UBND cấp xã', ap:'—', dur:'30d', deps:['A2.2.10'],
+ leg:['Điểm a Khoản 3 Điều 87; Khoản 1, 2 Điều 111 Luật Đất đai 2024'], comp:'xd', gp:true, note:'Thời hạn niêm yết 30 ngày.'},
+{id:'A2.2.12', n:'(1b-B11) Lấy ý kiến về phương án BT, HT, TĐC (họp trực tiếp với người dân)',
+ docs:['Biên bản lấy ý kiến (số ý kiến đồng ý, không đồng ý, ý kiến khác) có xác nhận của đại diện UBND cấp xã, người có đất thu hồi'],
+ u:'Đơn vị thực hiện BT, HT, TĐC; UBND cấp xã', ap:'—', dur:'~5d', deps:['A2.2.11'],
+ leg:['Điểm a Khoản 3 Điều 87 Luật Đất đai 2024'], comp:'xd', gp:true},
+{id:'A2.2.13', n:'(1b-B11) Đối thoại, tiếp thu, giải trình; hoàn chỉnh phương án trình Chủ tịch UBND cấp xã',
+ docs:['Biên bản đối thoại','Báo cáo tiếp thu, giải trình','Phương án BT, HT, TĐC hoàn chỉnh'],
+ u:'Đơn vị thực hiện BT, HT, TĐC; UBND cấp xã', ap:'—', dur:'60d', deps:['A2.2.12'],
+ leg:['Điểm a Khoản 3 Điều 87 Luật Đất đai 2024'], comp:'xd', gp:true, note:'Trong thời hạn 60 ngày kể từ ngày tổ chức lấy ý kiến (thời hạn tối đa).'},
+{id:'A2.2.14', n:'(1b-B12) Thẩm định phương án bồi thường, hỗ trợ, tái định cư',
+ docs:['Hồ sơ đề nghị thẩm định phương án','Báo cáo thẩm định phương án BT, HT, TĐC'],
+ u:'Phòng Kinh tế/Kinh tế – Hạ tầng và Đô thị xã/phường', ap:'—', dur:'30d', deps:['A2.2.13'],
+ leg:['Khoản 3 Điều 3 Nghị định số 88/2024/NĐ-CP'], comp:'xd', gp:true, note:'Không quá 30 ngày kể từ ngày nhận đủ hồ sơ.'},
+{id:'A2.2.15', n:'(1b-B13) Quyết định phê duyệt phương án bồi thường, hỗ trợ, tái định cư',
+ docs:['Quyết định phê duyệt phương án bồi thường, hỗ trợ, tái định cư'],
+ u:'Phòng Kinh tế/Kinh tế – Hạ tầng và Đô thị trình', ap:'Chủ tịch UBND cấp xã', dur:'~5d', deps:['A2.2.14'],
+ leg:['Điểm c Khoản 3 Điều 87 Luật Đất đai 2024','Khoản 3 Điều 3 Nghị định số 88/2024/NĐ-CP','Điểm d Khoản 1 Điều 5 Nghị định số 151/2025/NĐ-CP'], comp:'xd', gp:true},
+{id:'A2.2.16', n:'(1b-B14) Phổ biến, niêm yết công khai quyết định phê duyệt phương án',
+ docs:['Biên bản niêm yết công khai quyết định phê duyệt phương án'],
+ u:'Đơn vị thực hiện BT, HT, TĐC; UBND cấp xã', ap:'—', dur:'~5d', deps:['A2.2.15'],
+ leg:['Điểm a Khoản 4 Điều 87 Luật Đất đai 2024'], comp:'xd', gp:true},
+{id:'A2.2.17', n:'(1b-B15) Gửi phương án đã phê duyệt đến từng người có đất thu hồi',
+ docs:['Văn bản gửi phương án (mức bồi thường, hỗ trợ, bố trí TĐC, thời gian, địa điểm chi trả, thời gian bàn giao đất)'],
+ u:'Đơn vị thực hiện BT, HT, TĐC', ap:'—', dur:'~5d', deps:['A2.2.15'],
+ leg:['Phụ lục 2 – Bước 15'], comp:'xd', gp:true},
+{id:'A2.2.18', n:'(1b-B16) Thực hiện chi trả bồi thường, hỗ trợ, bố trí tái định cư',
+ docs:['Chứng từ chi trả tiền bồi thường, hỗ trợ','Quyết định giao đất/bố trí nhà tái định cư'],
+ u:'Đơn vị thực hiện BT, HT, TĐC', ap:'—', dur:'~30d', deps:['A2.2.16','A2.2.17'],
+ leg:['Điểm c Khoản 4 Điều 87, Khoản 3 Điều 94 Luật Đất đai 2024'], comp:'xd', gp:true},
+{id:'A2.2.19', n:'(1b-B17) Ban hành quyết định thu hồi đất',
+ docs:['Quyết định thu hồi đất'],
+ u:'UBND cấp xã', ap:'Chủ tịch UBND cấp xã', dur:'~5d', deps:['A2.2.17'],
+ leg:['Khoản 5 Điều 87 Luật Đất đai 2024','Điểm b Khoản 1 Điều 5 Nghị định số 151/2025/NĐ-CP'], comp:'xd', gp:true},
+{id:'A2.2.20', n:'(1b-B18) Vận động, thuyết phục người không đồng ý phương án (10 ngày); quá 10 ngày ban hành quyết định thu hồi đất',
+ docs:['Văn bản vận động, thuyết phục','Quyết định thu hồi đất'],
+ u:'UBND cấp xã; UBMTTQ cấp xã; đơn vị thực hiện BT, HT, TĐC', ap:'Chủ tịch UBND cấp xã', dur:'20d', deps:['A2.2.17'],
+ leg:['Khoản 6 Điều 87 Luật Đất đai 2024','Điểm b Khoản 1 Điều 5 Nghị định số 151/2025/NĐ-CP'], comp:'xd', gp:true, cond:true},
+{id:'A2.2.21', n:'(1b-B19) Vận động bàn giao đất (10 ngày); quá 10 ngày ban hành quyết định cưỡng chế thu hồi đất và tổ chức cưỡng chế',
+ docs:['Văn bản vận động, thuyết phục bàn giao đất','Quyết định cưỡng chế thu hồi đất','Phương án, biên bản cưỡng chế'],
+ u:'UBND cấp xã; UBMTTQ cấp xã; đơn vị thực hiện BT, HT, TĐC', ap:'Chủ tịch UBND cấp xã', dur:'20d', deps:['A2.2.18','A2.2.19'],
+ leg:['Khoản 7 Điều 87; Khoản 3, 4, 5 Điều 89 Luật Đất đai 2024','Điểm d Khoản 2 Điều 5 Nghị định số 151/2025/NĐ-CP'], comp:'xd', gp:true, cond:true},
+{id:'A2.2.22', n:'(1b-B20) Bàn giao mặt bằng cho CĐT; quản lý đất đã được thu hồi',
+ docs:['Biên bản bàn giao mặt bằng','Hồ sơ quản lý đất đã thu hồi'],
+ u:'Tổ chức phát triển quỹ đất/Chi nhánh khu vực; UBND cấp xã; CĐT', ap:'—', dur:'~7d', deps:['A2.2.18','A2.2.19','A2.2.20','A2.2.21'],
+ leg:['Khoản 5 Điều 86 Luật Đất đai 2024'], comp:'xd', gp:true},
+
+/* ---------------- A2.3 THỰC HIỆN DỰ ÁN ---------------- */
+{id:'A2.3.1', n:'Lập, thẩm định, phê duyệt KHLCNT giai đoạn THDA (trường hợp chưa duyệt KH tổng thể các gói thầu tại bước 2)',
+ docs:['Tờ trình phê duyệt KHLCNT','Quyết định phê duyệt KHLCNT gói thầu xây lắp, giám sát, hàng hóa'],
+ u:'CĐT', ap:'CĐT', dur:'~15d', deps:['A2.1.10','A2.1.5','A1.3.5'],
+ leg:['Các Điều 36 ÷ 40 Luật Đấu thầu năm 2023','Khoản 2 Điều 4 Thông tư số 79'], comp:'all',
+ note:'Phụ thuộc đa điều kiện: thiết kế – dự toán đã được duyệt (giá gói thầu) và đã được giao kế hoạch vốn.'},
+{id:'A2.3.2', n:'Đăng tải KHLCNT giai đoạn THDA lên Hệ thống mạng ĐTQG',
+ docs:['KHLCNT đăng tải trên Hệ thống mạng ĐTQG'],
+ u:'CĐT', ap:'—', dur:'5wd', deps:['A2.3.1'], leg:['Khoản 1 Điều 7, Khoản 4 Điều 8 Luật Đấu thầu năm 2023'], comp:'all'},
+/* --- Phụ lục 3 mục 1: Chỉ định thầu rút gọn --- */
+{id:'A2.3.R01', n:'[Chỉ định thầu rút gọn] Chuẩn bị và gửi dự thảo hợp đồng cho nhà thầu được CĐT xác định có đủ NLKN',
+ docs:['Dự thảo hợp đồng'], u:'CĐT', ap:'—', dur:'~3d', deps:['A2.3.2'], leg:['Điều 80 Nghị định số 214/2025/NĐ-CP'], comp:'all', lc:'R',
+ note:'Trong thời hạn 15 ngày kể từ ngày bắt đầu thực hiện gói thầu, các bên phải hoàn thiện thủ tục chỉ định thầu.'},
+{id:'A2.3.R02', n:'[Chỉ định thầu rút gọn] Hoàn thiện hợp đồng', docs:['Biên bản hoàn thiện hợp đồng'], u:'CĐT và nhà thầu', ap:'—', dur:'~5d', deps:['A2.3.R01'], leg:['Điều 80 Nghị định số 214'], comp:'all', lc:'R'},
+{id:'A2.3.R03', n:'[Chỉ định thầu rút gọn] Trình, phê duyệt kết quả LCNT', docs:['Tờ trình phê duyệt KQLCNT','Quyết định phê duyệt KQLCNT'], u:'CĐT', ap:'CĐT', dur:'~4d', deps:['A2.3.R02'], leg:['Điều 80 Nghị định số 214'], comp:'all', lc:'R'},
+{id:'A2.3.R04', n:'[Chỉ định thầu rút gọn] Ký kết hợp đồng', docs:['Hợp đồng'], u:'CĐT và nhà thầu', ap:'—', dur:'~3d', deps:['A2.3.R03'], leg:['Điều 80 Nghị định số 214'], comp:'all', lc:'R'},
+/* --- Phụ lục 3 mục 2: Chỉ định thầu thông thường --- */
+{id:'A2.3.T01', n:'[Chỉ định thầu thông thường] Lập hồ sơ yêu cầu', docs:['Hồ sơ yêu cầu (HSYC)'], u:'Tổ chuyên gia', ap:'—', dur:'~5d', deps:['A2.3.2'], leg:['Khoản 3 Điều 79 Nghị định số 214'], comp:'all', lc:'T'},
+{id:'A2.3.T02', n:'[Chỉ định thầu thông thường] Trình thẩm định, phê duyệt HSYC', docs:['Báo cáo thẩm định HSYC','Quyết định phê duyệt HSYC'], u:'CĐT', ap:'CĐT', dur:'~5d', deps:['A2.3.T01'], leg:['Khoản 3 Điều 79 Nghị định số 214'], comp:'all', lc:'T'},
+{id:'A2.3.T03', n:'[Chỉ định thầu thông thường] Xác định nhà thầu dự kiến được mời nhận HSYC', docs:['Văn bản xác định nhà thầu được mời'], u:'CĐT', ap:'—', dur:'~2d', deps:['A2.3.T02'], leg:['Khoản 3 Điều 79 Nghị định số 214'], comp:'all', lc:'T',
+ note:'Toàn bộ quá trình không quá 45 ngày kể từ ngày phê duyệt HSYC đến ngày ký hợp đồng (gói thầu quy mô lớn, phức tạp không quá 90 ngày).'},
+{id:'A2.3.T04', n:'[Chỉ định thầu thông thường] Phát hành HSYC', docs:['HSYC phát hành cho nhà thầu'], u:'CĐT', ap:'—', dur:'~1d', deps:['A2.3.T03'], leg:['Khoản 3 Điều 79 Nghị định số 214'], comp:'all', lc:'T'},
+{id:'A2.3.T05', n:'[Chỉ định thầu thông thường] Nhà thầu chuẩn bị và nộp hồ sơ đề xuất', docs:['Hồ sơ đề xuất (HSĐX)'], u:'Nhà thầu', ap:'—', dur:'~12d', deps:['A2.3.T04'], leg:['Khoản 3 Điều 79 Nghị định số 214'], comp:'all', lc:'T'},
+{id:'A2.3.T06', n:'[Chỉ định thầu thông thường] Đánh giá HSĐX và thương thảo về các đề xuất của nhà thầu', docs:['Báo cáo đánh giá HSĐX','Biên bản thương thảo'], u:'CĐT và nhà thầu', ap:'—', dur:'~12d', deps:['A2.3.T05'], leg:['Khoản 3 Điều 79 Nghị định số 214'], comp:'all', lc:'T'},
+{id:'A2.3.T07', n:'[Chỉ định thầu thông thường] Trình thẩm định, phê duyệt và công khai kết quả chỉ định thầu', docs:['Báo cáo thẩm định KQCĐT','Quyết định phê duyệt KQCĐT','Thông báo công khai KQCĐT'], u:'CĐT', ap:'CĐT', dur:'~10d', deps:['A2.3.T06'], leg:['Khoản 3 Điều 79 Nghị định số 214'], comp:'all', lc:'T'},
+{id:'A2.3.T08', n:'[Chỉ định thầu thông thường] Hoàn thiện, ký kết hợp đồng', docs:['Hợp đồng'], u:'CĐT và nhà thầu', ap:'—', dur:'~8d', deps:['A2.3.T07'], leg:['Khoản 3 Điều 79 Nghị định số 214'], comp:'all', lc:'T'},
+/* --- Phụ lục 3 mục 3: Chào hàng cạnh tranh qua mạng --- */
+{id:'A2.3.C01', n:'[Chào hàng cạnh tranh qua mạng] Lập E-HSMT', docs:['E-HSMT'], u:'Tổ chuyên gia', ap:'—', dur:'~5d', deps:['A2.3.2'], leg:['Điều 81 Nghị định số 214'], comp:'all', lc:'C'},
+{id:'A2.3.C02', n:'[Chào hàng cạnh tranh qua mạng] Thẩm định, phê duyệt E-HSMT', docs:['Báo cáo thẩm định E-HSMT','Quyết định phê duyệt E-HSMT'], u:'Đơn vị thẩm định; CĐT', ap:'CĐT', dur:'~5d', deps:['A2.3.C01'], leg:['Điều 81 Nghị định số 214'], comp:'all', lc:'C'},
+{id:'A2.3.C03', n:'[Chào hàng cạnh tranh qua mạng] Đăng tải E-TBMT và phát hành E-HSMT trên Hệ thống mạng ĐTQG', docs:['E-TBMT'], u:'CĐT', ap:'—', dur:'~1d', deps:['A2.3.C02'], leg:['Điều 81 Nghị định số 214'], comp:'all', lc:'C'},
+{id:'A2.3.C04', n:'[Chào hàng cạnh tranh qua mạng] Sửa đổi, làm rõ E-HSMT; nhà thầu nộp E-HSDT trên Hệ thống mạng ĐTQG', docs:['Văn bản sửa đổi, làm rõ E-HSMT','E-HSDT'], u:'CĐT; Nhà thầu', ap:'—', dur:'~7d', deps:['A2.3.C03'], leg:['Điều 81 Nghị định số 214'], comp:'all', lc:'C'},
+{id:'A2.3.C05', n:'[Chào hàng cạnh tranh qua mạng] Mở thầu', docs:['Biên bản mở thầu'], u:'CĐT', ap:'—', dur:'0d', deps:['A2.3.C04'], leg:['Điều 81 Nghị định số 214'], comp:'all', lc:'C'},
+{id:'A2.3.C06', n:'[Chào hàng cạnh tranh qua mạng] Đánh giá E-HSDT và thương thảo hợp đồng', docs:['Báo cáo đánh giá E-HSDT'], u:'CĐT, Tổ chuyên gia', ap:'—', dur:'~7d', deps:['A2.3.C05'], leg:['Điều 81 Nghị định số 214'], comp:'all', lc:'C'},
+{id:'A2.3.C07', n:'[Chào hàng cạnh tranh qua mạng] Trình, thẩm định, phê duyệt và công khai kết quả LCNT', docs:['Báo cáo thẩm định KQLCNT','Quyết định phê duyệt KQLCNT','Thông báo KQLCNT'], u:'CĐT, Đơn vị thẩm định', ap:'CĐT', dur:'~7d', deps:['A2.3.C06'], leg:['Điều 81 Nghị định số 214'], comp:'all', lc:'C'},
+{id:'A2.3.C08', n:'[Chào hàng cạnh tranh qua mạng] Hoàn thiện và ký kết hợp đồng', docs:['Hợp đồng'], u:'CĐT và nhà thầu', ap:'—', dur:'~3d', deps:['A2.3.C07'], leg:['Điều 81 Nghị định số 214'], comp:'all', lc:'C'},
+/* --- Phụ lục 3 mục 4: Đấu thầu rộng rãi, hạn chế – 1 giai đoạn 1 túi hồ sơ --- */
+{id:'A2.3.D01', n:'[1 giai đoạn 1 túi] Lựa chọn danh sách ngắn – sơ tuyển (nếu cần; đấu thầu hạn chế tối thiểu 03 nhà thầu)',
+ docs:['HSMST','Quyết định phê duyệt HSMST','Thông báo mời sơ tuyển','Báo cáo đánh giá HSDST','Quyết định phê duyệt kết quả sơ tuyển','Danh sách ngắn công khai'],
+ u:'CĐT', ap:'Người có thẩm quyền (ghi trong KHLCNT)', dur:'~30d', deps:['A2.3.2'], leg:['Điều 24, 25 Nghị định số 214'], comp:'all', lc:'D', cond:true},
+{id:'A2.3.D02', n:'[1 giai đoạn 1 túi] Lập HSMT/E-HSMT', docs:['HSMT/E-HSMT','E-TBMT'], u:'Tổ chuyên gia', ap:'—', dur:'~10d', deps:['A2.3.2','A2.3.D01'], leg:['Điều 26 Nghị định số 214'], comp:'all', lc:'D'},
+{id:'A2.3.D03', n:'[1 giai đoạn 1 túi] Thẩm định và phê duyệt HSMT', docs:['Báo cáo thẩm định HSMT','Quyết định phê duyệt HSMT'], u:'Tổ thẩm định; CĐT', ap:'CĐT', dur:'~10d', deps:['A2.3.D02'], leg:['Điều 27 Nghị định số 214'], comp:'all', lc:'D'},
+{id:'A2.3.D04', n:'[1 giai đoạn 1 túi] Thông báo mời thầu (hoặc gửi thư mời thầu đến nhà thầu trong danh sách ngắn)', docs:['Thông báo mời thầu/Thư mời thầu'], u:'CĐT', ap:'—', dur:'~2d', deps:['A2.3.D03'], leg:['Điều 28 Nghị định số 214'], comp:'all', lc:'D'},
+{id:'A2.3.D05', n:'[1 giai đoạn 1 túi] Phát hành, sửa đổi, làm rõ HSMT; nhà thầu chuẩn bị, nộp, sửa đổi, rút HSDT', docs:['HSMT phát hành trên Hệ thống mạng ĐTQG','Văn bản sửa đổi, làm rõ HSMT','Hồ sơ dự thầu (Mẫu số 66)'], u:'CĐT; Nhà thầu', ap:'—', dur:'~20d', deps:['A2.3.D04'], leg:['Điều 30 Nghị định số 214','Mẫu số 66'], comp:'all', lc:'D'},
+{id:'A2.3.D06', n:'[1 giai đoạn 1 túi] Mở thầu (công khai, bắt đầu trong vòng 01 giờ kể từ thời điểm đóng thầu)', docs:['Biên bản mở thầu (Mẫu số 67)'], u:'CĐT, Nhà thầu', ap:'—', dur:'0d', deps:['A2.3.D05'], leg:['Mẫu số 67'], comp:'all', lc:'D'},
+{id:'A2.3.D07', n:'[1 giai đoạn 1 túi] Làm rõ HSDT; sửa lỗi, hiệu chỉnh sai lệch', docs:['Văn bản đề nghị làm rõ HSDT','Văn bản làm rõ của nhà thầu'], u:'CĐT, Nhà thầu', ap:'—', dur:'~5d', deps:['A2.3.D06'], leg:['Điều 32 Nghị định số 214'], comp:'all', lc:'D'},
+{id:'A2.3.D08', n:'[1 giai đoạn 1 túi] Kiểm tra, đánh giá tính hợp lệ, NLKN, kỹ thuật và tài chính; lập báo cáo đánh giá HSDT', docs:['Báo cáo đánh giá HSDT','Danh sách xếp hạng nhà thầu'], u:'Tổ chuyên gia đấu thầu', ap:'—', dur:'~20d', deps:['A2.3.D07:SS'], leg:['Điều 32 Nghị định số 214'], comp:'all', lc:'D'},
+{id:'A2.3.D09', n:'[1 giai đoạn 1 túi] Trình, thẩm định, phê duyệt và công khai kết quả LCNT', docs:['Tờ trình phê duyệt KQLCNT','Báo cáo thẩm định KQLCNT','Quyết định phê duyệt KQLCNT','Thông báo KQLCNT trên Hệ thống mạng ĐTQG'], u:'CĐT; Tổ thẩm định', ap:'CĐT', dur:'~10d', deps:['A2.3.D07','A2.3.D08'], leg:['Điều 33 Nghị định số 214'], comp:'all', lc:'D'},
+{id:'A2.3.D10', n:'[1 giai đoạn 1 túi] Thông báo mời nhà thầu trúng thầu đến hoàn thiện hợp đồng', docs:['Thông báo mời hoàn thiện hợp đồng','Biên bản hoàn thiện hợp đồng'], u:'CĐT, Nhà thầu trúng thầu', ap:'—', dur:'~5d', deps:['A2.3.D09'], leg:['Điều 34 Nghị định số 214'], comp:'all', lc:'D'},
+{id:'A2.3.D11', n:'[1 giai đoạn 1 túi] Ký kết hợp đồng', docs:['Hợp đồng','Bảo đảm thực hiện hợp đồng'], u:'CĐT và nhà thầu', ap:'—', dur:'~3d', deps:['A2.3.D10'], leg:['Điều 34 Nghị định số 214'], comp:'all', lc:'D'},
+/* --- Phụ lục 3 mục 4 (tiếp): 1 giai đoạn 2 túi hồ sơ --- */
+{id:'A2.3.E01', n:'[1 giai đoạn 2 túi] Lựa chọn danh sách ngắn (nếu cần thiết)', docs:['Danh sách ngắn được phê duyệt'], u:'CĐT', ap:'CĐT', dur:'~30d', deps:['A2.3.2'], leg:['Điều 36 Nghị định số 214'], comp:'all', lc:'E', cond:true},
+{id:'A2.3.E02', n:'[1 giai đoạn 2 túi] Lập HSMT', docs:['Hồ sơ mời thầu'], u:'Tổ chuyên gia', ap:'—', dur:'~10d', deps:['A2.3.2','A2.3.E01'], leg:['Điều 36 Nghị định số 214'], comp:'all', lc:'E'},
+{id:'A2.3.E03', n:'[1 giai đoạn 2 túi] Thẩm định và phê duyệt HSMT', docs:['Báo cáo thẩm định HSMT','Quyết định phê duyệt HSMT'], u:'Tổ thẩm định và CĐT', ap:'CĐT', dur:'~10d', deps:['A2.3.E02'], leg:['Điều 36 Nghị định số 214'], comp:'all', lc:'E'},
+{id:'A2.3.E04', n:'[1 giai đoạn 2 túi] Thông báo mời thầu/gửi thư mời thầu', docs:['Thông báo mời thầu/Thư mời thầu'], u:'CĐT', ap:'—', dur:'~2d', deps:['A2.3.E03'], leg:['Điều 36 Nghị định số 214'], comp:'all', lc:'E'},
+{id:'A2.3.E05', n:'[1 giai đoạn 2 túi] Phát hành, sửa đổi, làm rõ HSMT; chuẩn bị, nộp, tiếp nhận, quản lý, sửa đổi, rút HSDT', docs:['HSMT phát hành','HSĐX về kỹ thuật và HSĐX về tài chính'], u:'Nhà thầu, CĐT', ap:'—', dur:'~20d', deps:['A2.3.E04'], leg:['Điều 36 Nghị định số 214'], comp:'all', lc:'E'},
+{id:'A2.3.E06', n:'[1 giai đoạn 2 túi] Mở HSĐX về kỹ thuật (bắt đầu trong vòng 02 giờ kể từ thời điểm đóng thầu)', docs:['Biên bản mở HSĐX kỹ thuật (Mẫu số 72)'], u:'CĐT, các nhà thầu', ap:'—', dur:'0d', deps:['A2.3.E05'], leg:['Mẫu số 72'], comp:'all', lc:'E'},
+{id:'A2.3.E07', n:'[1 giai đoạn 2 túi] Làm rõ HSDT và sửa lỗi, hiệu chỉnh sai lệch (nếu có)', docs:['Văn bản làm rõ HSDT'], u:'CĐT, Nhà thầu', ap:'—', dur:'~5d', deps:['A2.3.E06'], leg:['Điều 36 Nghị định số 214'], comp:'all', lc:'E'},
+{id:'A2.3.E08', n:'[1 giai đoạn 2 túi] Kiểm tra, đánh giá HSĐX về kỹ thuật (tính hợp lệ, NLKN, kỹ thuật)', docs:['Báo cáo đánh giá HSĐX kỹ thuật (Mẫu số 73)'], u:'Tổ chuyên gia đấu thầu', ap:'—', dur:'~15d', deps:['A2.3.E06'], leg:['Điều 36 Nghị định số 214','Mẫu số 73'], comp:'all', lc:'E'},
+{id:'A2.3.E09', n:'[1 giai đoạn 2 túi] Trình, thẩm định và phê duyệt kết quả đánh giá về kỹ thuật', docs:['Quyết định phê duyệt danh sách nhà thầu đáp ứng kỹ thuật (Mẫu số 74)'], u:'CĐT', ap:'CĐT', dur:'~7d', deps:['A2.3.E07','A2.3.E08'], leg:['Điều 36 Nghị định số 214','Mẫu số 74'], comp:'all', lc:'E'},
+{id:'A2.3.E10', n:'[1 giai đoạn 2 túi] Thông báo kết quả đánh giá HSĐX kỹ thuật; đăng tải danh sách nhà thầu đáp ứng kỹ thuật trên Hệ thống mạng ĐTQG', docs:['Thông báo kết quả đánh giá kỹ thuật (Mẫu số 75)'], u:'CĐT', ap:'—', dur:'~2d', deps:['A2.3.E09'], leg:['Mẫu số 75'], comp:'all', lc:'E'},
+{id:'A2.3.E11', n:'[1 giai đoạn 2 túi] Mở HSĐX về tài chính (biên bản mở thầu đăng tải trong thời hạn 24 giờ)', docs:['Biên bản mở HSĐX về tài chính'], u:'CĐT, Nhà thầu', ap:'—', dur:'1d', deps:['A2.3.E10'], leg:['Điều 36 Nghị định số 214'], comp:'all', lc:'E'},
+{id:'A2.3.E12', n:'[1 giai đoạn 2 túi] Kiểm tra, đánh giá tính hợp lệ và đánh giá chi tiết HSĐX về tài chính; lập báo cáo gửi CĐT', docs:['Báo cáo đánh giá HSĐX về tài chính'], u:'Tổ chuyên gia đấu thầu', ap:'—', dur:'~10d', deps:['A2.3.E11'], leg:['Điều 36 Nghị định số 214'], comp:'all', lc:'E'},
+{id:'A2.3.E13', n:'[1 giai đoạn 2 túi] Mời nhà thầu xếp hạng thứ nhất đến thương thảo hợp đồng', docs:['Văn bản mời thương thảo'], u:'CĐT', ap:'—', dur:'~2d', deps:['A2.3.E12'], leg:['Điều 36 Nghị định số 214'], comp:'all', lc:'E'},
+{id:'A2.3.E14', n:'[1 giai đoạn 2 túi] Thương thảo hợp đồng', docs:['Biên bản thương thảo hợp đồng'], u:'CĐT và nhà thầu', ap:'—', dur:'~5d', deps:['A2.3.E13'], leg:['Điều 36 Nghị định số 214'], comp:'all', lc:'E'},
+{id:'A2.3.E15', n:'[1 giai đoạn 2 túi] Trình thẩm định, phê duyệt và công khai kết quả LCNT', docs:['Báo cáo thẩm định KQLCNT','Quyết định phê duyệt KQLCNT','Thông báo KQLCNT'], u:'CĐT', ap:'CĐT', dur:'~10d', deps:['A2.3.E14'], leg:['Điều 36 Nghị định số 214'], comp:'all', lc:'E'},
+{id:'A2.3.E16', n:'[1 giai đoạn 2 túi] Hoàn thiện, ký kết và quản lý thực hiện hợp đồng', docs:['Hợp đồng'], u:'CĐT và Nhà thầu trúng thầu', ap:'—', dur:'~5d', deps:['A2.3.E15'], leg:['Điều 36 Nghị định số 214'], comp:'all', lc:'E'},
+/* --- Phụ lục 3 mục 5: 2 giai đoạn 1 túi hồ sơ --- */
+{id:'A2.3.F01', n:'[2 giai đoạn 1 túi] Lựa chọn danh sách ngắn (nếu cần thiết)', docs:['Danh sách ngắn'], u:'CĐT', ap:'CĐT', dur:'~30d', deps:['A2.3.2'], leg:['Điều 47 Nghị định số 214'], comp:'all', lc:'F', cond:true},
+{id:'A2.3.F02', n:'[2 giai đoạn 1 túi] Lập HSMT giai đoạn 1', docs:['HSMT giai đoạn 1 (Mẫu số 71)'], u:'CĐT', ap:'—', dur:'~10d', deps:['A2.3.2','A2.3.F01'], leg:['Điều 47 Nghị định số 214','Mẫu số 71'], comp:'all', lc:'F'},
+{id:'A2.3.F03', n:'[2 giai đoạn 1 túi] Thẩm định và phê duyệt HSMT giai đoạn 1', docs:['Báo cáo thẩm định (Mẫu số 59)','Quyết định phê duyệt HSMT giai đoạn 1'], u:'Tổ thẩm định và CĐT', ap:'CĐT', dur:'~10d', deps:['A2.3.F02'], leg:['Điều 47 Nghị định số 214','Mẫu số 59'], comp:'all', lc:'F'},
+{id:'A2.3.F04', n:'[2 giai đoạn 1 túi] Mời thầu giai đoạn 1; phát hành, sửa đổi, làm rõ HSMT', docs:['Thông báo mời thầu giai đoạn 1','Văn bản sửa đổi, làm rõ HSMT'], u:'CĐT', ap:'—', dur:'~3d', deps:['A2.3.F03'], leg:['Điều 48 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F05', n:'[2 giai đoạn 1 túi] Nhà thầu chuẩn bị, nộp, tiếp nhận, quản lý, sửa đổi, rút HSDT giai đoạn 1', docs:['HSDT giai đoạn 1 (đề xuất kỹ thuật)'], u:'Nhà thầu, CĐT', ap:'—', dur:'~20d', deps:['A2.3.F04'], leg:['Điều 48 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F06', n:'[2 giai đoạn 1 túi] Mở HSĐX về kỹ thuật giai đoạn 1', docs:['Biên bản mở thầu giai đoạn 1'], u:'CĐT, các nhà thầu', ap:'—', dur:'0d', deps:['A2.3.F05'], leg:['Điều 48 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F07', n:'[2 giai đoạn 1 túi] Đánh giá HSDT giai đoạn 1; làm rõ HSDT', docs:['Báo cáo đánh giá HSDT giai đoạn 1'], u:'Tổ chuyên gia; CĐT, các nhà thầu', ap:'—', dur:'~15d', deps:['A2.3.F06'], leg:['Điều 49 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F08', n:'[2 giai đoạn 1 túi] Trình, thẩm định, phê duyệt, công khai danh sách nhà thầu đáp ứng yêu cầu HSMT giai đoạn 1 (đăng tải chậm nhất 05 ngày kể từ ngày phê duyệt)', docs:['Quyết định phê duyệt danh sách nhà thầu đáp ứng giai đoạn 1','Thông báo đăng tải Hệ thống mạng ĐTQG'], u:'CĐT', ap:'CĐT', dur:'~7d', deps:['A2.3.F07'], leg:['Điều 49 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F09', n:'[2 giai đoạn 1 túi] Trao đổi về HSDT giai đoạn 1', docs:['Biên bản trao đổi với từng nhà thầu'], u:'CĐT, các nhà thầu', ap:'—', dur:'~7d', deps:['A2.3.F08'], leg:['Điều 50 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F10', n:'[2 giai đoạn 1 túi] Lập HSMT giai đoạn 2', docs:['HSMT giai đoạn 2'], u:'CĐT', ap:'—', dur:'~10d', deps:['A2.3.F09'], leg:['Điều 50 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F11', n:'[2 giai đoạn 1 túi] Thẩm định và phê duyệt HSMT giai đoạn 2', docs:['Quyết định phê duyệt HSMT giai đoạn 2'], u:'Tổ chuyên gia và CĐT', ap:'CĐT', dur:'~7d', deps:['A2.3.F10'], leg:['Điều 50 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F12', n:'[2 giai đoạn 1 túi] Phát hành HSMT giai đoạn 2 cho nhà thầu đáp ứng giai đoạn 1; chuẩn bị, nộp, quản lý, sửa đổi, rút HSDT', docs:['HSMT giai đoạn 2 phát hành','HSDT giai đoạn 2'], u:'CĐT, các nhà thầu', ap:'—', dur:'~20d', deps:['A2.3.F11'], leg:['Điều 50 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F13', n:'[2 giai đoạn 1 túi] Mở thầu giai đoạn 2', docs:['Biên bản mở thầu giai đoạn 2'], u:'CĐT, các nhà thầu', ap:'—', dur:'0d', deps:['A2.3.F12'], leg:['Điều 50 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F14', n:'[2 giai đoạn 1 túi] Đánh giá HSDT giai đoạn 2 (nguyên tắc đánh giá; làm rõ; sửa lỗi, hiệu chỉnh sai lệch)', docs:['Báo cáo đánh giá HSDT giai đoạn 2'], u:'Tổ chuyên gia, CĐT', ap:'—', dur:'~20d', deps:['A2.3.F13'], leg:['Điều 51 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F15', n:'[2 giai đoạn 1 túi] Mời nhà thầu xếp hạng thứ nhất đến thương thảo; thương thảo hợp đồng', docs:['Biên bản thương thảo hợp đồng'], u:'CĐT và nhà thầu', ap:'—', dur:'~7d', deps:['A2.3.F14'], leg:['Điều 52 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F16', n:'[2 giai đoạn 1 túi] Trình thẩm định, phê duyệt và công khai kết quả LCNT', docs:['Báo cáo thẩm định KQLCNT','Quyết định phê duyệt KQLCNT'], u:'CĐT', ap:'CĐT', dur:'~10d', deps:['A2.3.F15'], leg:['Điều 52 Nghị định số 214'], comp:'all', lc:'F'},
+{id:'A2.3.F17', n:'[2 giai đoạn 1 túi] Hoàn thiện, ký kết và quản lý thực hiện hợp đồng', docs:['Hợp đồng'], u:'CĐT và Nhà thầu trúng thầu', ap:'—', dur:'~5d', deps:['A2.3.F16'], leg:['Điều 52 Nghị định số 214'], comp:'all', lc:'F'},
+/* --- Phụ lục 3 mục 6: 2 giai đoạn 2 túi hồ sơ --- */
+{id:'A2.3.G01', n:'[2 giai đoạn 2 túi] Lựa chọn danh sách ngắn (nếu cần thiết)', docs:['Danh sách ngắn'], u:'CĐT', ap:'CĐT', dur:'~30d', deps:['A2.3.2'], leg:['Điều 53 Nghị định số 214'], comp:'all', lc:'G', cond:true},
+{id:'A2.3.G02', n:'[2 giai đoạn 2 túi] Lập HSMT giai đoạn 1', docs:['HSMT giai đoạn 1'], u:'CĐT', ap:'—', dur:'~10d', deps:['A2.3.2','A2.3.G01'], leg:['Điều 53 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G03', n:'[2 giai đoạn 2 túi] Thẩm định và phê duyệt HSMT giai đoạn 1', docs:['Quyết định phê duyệt HSMT giai đoạn 1'], u:'Tổ thẩm định và CĐT', ap:'CĐT', dur:'~10d', deps:['A2.3.G02'], leg:['Điều 53 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G04', n:'[2 giai đoạn 2 túi] Mời thầu giai đoạn 1; phát hành, sửa đổi, làm rõ HSMT', docs:['Thông báo mời thầu giai đoạn 1'], u:'CĐT', ap:'—', dur:'~3d', deps:['A2.3.G03'], leg:['Điều 54 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G05', n:'[2 giai đoạn 2 túi] Chuẩn bị, nộp, tiếp nhận, quản lý, sửa đổi, rút HSDT giai đoạn 1', docs:['HSDT giai đoạn 1'], u:'Nhà thầu, CĐT', ap:'—', dur:'~20d', deps:['A2.3.G04'], leg:['Điều 54 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G06', n:'[2 giai đoạn 2 túi] Mở HSĐX về kỹ thuật giai đoạn 1', docs:['Biên bản mở thầu'], u:'CĐT, các nhà thầu', ap:'—', dur:'0d', deps:['A2.3.G05'], leg:['Điều 54 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G07', n:'[2 giai đoạn 2 túi] Đánh giá HSDT giai đoạn 1; làm rõ HSDT', docs:['Báo cáo đánh giá HSDT giai đoạn 1'], u:'Tổ chuyên gia; CĐT, các nhà thầu', ap:'—', dur:'~15d', deps:['A2.3.G06'], leg:['Điều 55 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G08', n:'[2 giai đoạn 2 túi] Trình thẩm định, phê duyệt, công khai danh sách nhà thầu đáp ứng HSMT giai đoạn 1 (đăng tải chậm nhất 05 ngày)', docs:['Quyết định phê duyệt danh sách nhà thầu đáp ứng giai đoạn 1'], u:'CĐT', ap:'CĐT', dur:'~7d', deps:['A2.3.G07'], leg:['Điều 55 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G09', n:'[2 giai đoạn 2 túi] Trao đổi về HSDT giai đoạn 1', docs:['Biên bản trao đổi'], u:'CĐT, các nhà thầu', ap:'—', dur:'~7d', deps:['A2.3.G08'], leg:['Điều 56 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G10', n:'[2 giai đoạn 2 túi] Lập HSMT giai đoạn 2', docs:['HSMT giai đoạn 2'], u:'CĐT', ap:'—', dur:'~10d', deps:['A2.3.G09'], leg:['Điều 56 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G11', n:'[2 giai đoạn 2 túi] Thẩm định và phê duyệt HSMT giai đoạn 2', docs:['Quyết định phê duyệt HSMT giai đoạn 2'], u:'Tổ chuyên gia và CĐT', ap:'CĐT', dur:'~7d', deps:['A2.3.G10'], leg:['Điều 56 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G12', n:'[2 giai đoạn 2 túi] Phát hành HSMT giai đoạn 2; chuẩn bị, nộp, tiếp nhận, quản lý, sửa đổi, rút HSDT', docs:['HSDT giai đoạn 2 (HSĐX kỹ thuật và tài chính)'], u:'CĐT, các nhà thầu', ap:'—', dur:'~20d', deps:['A2.3.G11'], leg:['Điều 56 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G13', n:'[2 giai đoạn 2 túi] Mở thầu giai đoạn 2', docs:['Biên bản mở thầu'], u:'CĐT, các nhà thầu', ap:'—', dur:'0d', deps:['A2.3.G12'], leg:['Điều 56 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G14', n:'[2 giai đoạn 2 túi] Đánh giá HSĐX về kỹ thuật giai đoạn 2 (nguyên tắc đánh giá, làm rõ HSDT)', docs:['Báo cáo đánh giá HSĐX kỹ thuật giai đoạn 2'], u:'CĐT, các nhà thầu', ap:'—', dur:'~15d', deps:['A2.3.G13'], leg:['Điều 57 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G15', n:'[2 giai đoạn 2 túi] Trình thẩm định, phê duyệt danh sách nhà thầu đáp ứng yêu cầu kỹ thuật giai đoạn 2; đăng tải Hệ thống mạng ĐTQG', docs:['Quyết định phê duyệt danh sách nhà thầu đáp ứng kỹ thuật'], u:'CĐT', ap:'CĐT', dur:'~7d', deps:['A2.3.G14'], leg:['Điều 58 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G16', n:'[2 giai đoạn 2 túi] Đánh giá HSĐX về tài chính giai đoạn 2 (làm rõ, sửa lỗi, hiệu chỉnh sai lệch)', docs:['Báo cáo đánh giá HSĐX tài chính'], u:'CĐT và nhà thầu', ap:'—', dur:'~10d', deps:['A2.3.G15'], leg:['Điều 59 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G17', n:'[2 giai đoạn 2 túi] Mời nhà thầu xếp hạng thứ nhất đến thương thảo; thương thảo hợp đồng', docs:['Biên bản thương thảo hợp đồng'], u:'CĐT và nhà thầu', ap:'—', dur:'~7d', deps:['A2.3.G16'], leg:['Điều 60 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G18', n:'[2 giai đoạn 2 túi] Trình thẩm định, phê duyệt và công khai kết quả LCNT', docs:['Quyết định phê duyệt KQLCNT','Thông báo KQLCNT'], u:'CĐT', ap:'CĐT', dur:'~10d', deps:['A2.3.G17'], leg:['Điều 60 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.G19', n:'[2 giai đoạn 2 túi] Hoàn thiện, ký kết và quản lý thực hiện hợp đồng', docs:['Hợp đồng'], u:'CĐT và Nhà thầu trúng thầu', ap:'—', dur:'~5d', deps:['A2.3.G18'], leg:['Điều 60 Nghị định số 214'], comp:'all', lc:'G'},
+{id:'A2.3.3', n:'Mốc: Hoàn thành LCNT – hợp đồng thi công, giám sát (cung cấp hàng hóa) được ký kết',
+ docs:['Hợp đồng thi công xây dựng','Hợp đồng tư vấn giám sát','Hợp đồng cung cấp hàng hóa, dịch vụ'],
+ u:'CĐT', ap:'—', dur:'0d', deps:['A2.3.R04','A2.3.T08','A2.3.C08','A2.3.D11','A2.3.E16','A2.3.F17','A2.3.G19'],
+ leg:['Phụ lục 3 Sổ tay','Nghị định số 214/2025/NĐ-CP'], comp:'all'},
+{id:'A2.3.4', n:'Thông báo khởi công xây dựng (gửi UBND xã/phường, cơ quan QLNN về XD trước ít nhất 03 ngày làm việc)',
+ docs:['Thông báo ngày khởi công xây dựng'],
+ u:'CĐT', ap:'—', dur:'3wd', deps:['A2.3.3','A2.2.22','A2.1.10'],
+ leg:['Điều 107 Luật Xây dựng 2014 (sửa đổi tại Khoản 39 Điều 1 Luật số 62)','Nghị định số 06/2021/NĐ-CP'], comp:'xd',
+ note:'Điều kiện khởi công: có mặt bằng, có thiết kế bản vẽ thi công – dự toán được duyệt, có hợp đồng thi công được ký kết, có biện pháp bảo đảm an toàn, bảo vệ môi trường.'},
+{id:'A2.3.5', n:'Tiếp nhận mặt bằng, quản lý công trường',
+ docs:['Biên bản bàn giao mặt bằng thi công','Hồ sơ quản lý công trường'],
+ u:'CĐT; Nhà thầu TVTK; Nhà thầu TVGS; Nhà thầu thi công', ap:'—', dur:'~5d', deps:['A2.3.4'],
+ leg:['Khoản 1 Điều 13 Nghị định số 06'], comp:'xd'},
+{id:'A2.3.6', n:'Thi công xây dựng công trình (quản lý chất lượng, tiến độ, khối lượng, an toàn lao động, chi phí theo hợp đồng)',
+ docs:['Nhật ký thi công','Biện pháp thi công','Báo cáo tiến độ, khối lượng','Hồ sơ quản lý an toàn lao động'],
+ u:'Nhà thầu thi công; CĐT; Nhà thầu TVGS', ap:'—', dur:{QTQG:'~48m', A:'~36m', B:'~24m', C:'~12m'}, deps:['A2.3.5','A2.3.3'],
+ leg:['Điều 17 Nghị định số 06 (sửa đổi tại Khoản 2 Điều 11 Nghị định số 35)','Điều 18 Nghị định số 06','Điều 113 Luật Xây dựng 2014; Điều 24, 28 Nghị định số 37'], comp:'all',
+ alt:{kxd:{n:'Tổ chức thực hiện hợp đồng cung cấp hàng hóa, dịch vụ của dự án (không có cấu phần xây dựng)',
+  docs:['Hợp đồng','Biên bản giao nhận hàng hóa, dịch vụ','Báo cáo tiến độ thực hiện'], u:'CĐT; Nhà thầu cung cấp',
+  leg:['Luật ĐTC số 58; Luật Đấu thầu năm 2023 (Sổ tay không quy định chi tiết)'], dur:{QTQG:'~24m', A:'~18m', B:'~12m', C:'~6m'}}}},
+{id:'A2.3.7', n:'Quản lý vật liệu, sản phẩm, cấu kiện, thiết bị sử dụng cho công trình',
+ docs:['Hồ sơ chứng nhận chất lượng vật liệu, thiết bị','Kết quả thí nghiệm, kiểm định'],
+ u:'CĐT; Nhà thầu TVTK; Nhà thầu TVGS; Nhà thầu thi công', ap:'—', dur:{until:['A2.3.6']}, deps:['A2.3.6:SS'],
+ leg:['Điều 12 Nghị định số 06'], comp:'xd'},
+{id:'A2.3.8', n:'Giám sát thi công xây dựng công trình (CĐT tự thực hiện hoặc thuê tư vấn; tổng thầu EPC/chìa khóa trao tay)',
+ docs:['Báo cáo công tác giám sát thi công xây dựng','Hệ thống quản lý chất lượng của tổ chức giám sát'],
+ u:'CĐT và tổ chức tư vấn giám sát', ap:'—', dur:{until:['A2.3.6']}, deps:['A2.3.6:SS'],
+ leg:['Khoản 1 Điều 120 Luật Xây dựng 2014','Điều 19 Nghị định số 06 (sửa đổi tại Khoản 3 Điều 11 Nghị định số 35)','Điều 121, 122 Luật Xây dựng 2014'], comp:'xd'},
+{id:'A2.3.9', n:'Giám sát tác giả trong quá trình thi công',
+ docs:['Sổ nhật ký giám sát tác giả','Văn bản xử lý vướng mắc thiết kế'],
+ u:'Nhà thầu tư vấn thiết kế', ap:'—', dur:{until:['A2.3.6']}, deps:['A2.3.6:SS'],
+ leg:['Điều 20 Nghị định số 06','Điều 114 Luật Xây dựng 2014'], comp:'xd'},
+{id:'A2.3.10', n:'Nghiệm thu công việc xây dựng; nghiệm thu giai đoạn, bộ phận công trình',
+ docs:['Biên bản nghiệm thu công việc xây dựng','Biên bản nghiệm thu giai đoạn, bộ phận công trình'],
+ u:'Người giám sát + người phụ trách kỹ thuật thi công; CĐT, nhà thầu TVGS, nhà thầu thi công', ap:'CĐT', dur:{until:['A2.3.6']}, deps:['A2.3.6:SS+15'],
+ leg:['Điều 21, Điều 22 Nghị định số 06'], comp:'xd'},
+{id:'A2.3.11', n:'Kiểm tra công tác nghiệm thu trong quá trình thi công của cơ quan chuyên môn về xây dựng',
+ docs:['Thông báo kế hoạch kiểm tra gửi CĐT','Văn bản thông báo kết quả kiểm tra'],
+ u:'Cơ quan chuyên môn về xây dựng', ap:'—', dur:{cap:{DB_I:'14d', II_III:'7d', KHAC:'7d'}}, deps:['A2.3.6:SS+90'],
+ leg:['Điều 123 Luật Xây dựng 2014 (sửa đổi tại Khoản 45 Điều 1 Luật số 62)','Điều 24 Nghị định số 06'], comp:'xd',
+ note:'Kiểm tra không quá 03 lần (công trình cấp đặc biệt, cấp I), không quá 02 lần (công trình còn lại). Văn bản thông báo kết quả: không quá 14 ngày (cấp I, cấp đặc biệt), 7 ngày (còn lại) kể từ ngày kiểm tra. Thời điểm kiểm tra (sau 90 ngày thi công) là ước tính.'},
+{id:'A2.3.12', n:'Quản lý thực hiện hợp đồng; công khai kết quả thực hiện hợp đồng trên Hệ thống mạng ĐTQG',
+ docs:['Báo cáo tình hình thực hiện hợp đồng','Thông tin kết quả thực hiện hợp đồng đăng tải'],
+ u:'CĐT và nhà thầu', ap:'—', dur:{until:['A2.3.6']}, deps:['A2.3.6:SS'],
+ leg:['Điều 35 Nghị định số 214','Các Điều 24, 27 Nghị định số 37'], comp:'all'},
+{id:'A2.3.13', n:'KBNN – Lập, gửi hồ sơ đăng ký sử dụng tài khoản, bổ sung tài khoản, thay đổi mẫu dấu, mẫu chữ ký',
+ docs:['Giấy đăng ký sử dụng tài khoản và mẫu dấu, mẫu chữ ký','Giấy đề nghị thay đổi mẫu dấu, mẫu chữ ký (nếu có)'],
+ u:'Các CĐT, Ban QLDA', ap:'—', dur:'~2d', deps:['A1.2.33'],
+ leg:['Khoản 2, 3, 4, 5 và 10 Điều 12 Nghị định số 11/2020/NĐ-CP','Thông tư số 18/2020/TT-BTC'], comp:'all',
+ note:'Gửi trực tiếp tại KBNN hoặc qua Trang thông tin dịch vụ công của KBNN.'},
+{id:'A2.3.14', n:'KBNN – Tiếp nhận, kiểm tra hồ sơ; xác nhận trên giấy đăng ký và gửi cho đơn vị giao dịch',
+ docs:['Phiếu giao nhận hồ sơ/Thông báo phản hồi trên DVC','Giấy đăng ký có xác nhận của KBNN/Thông báo chấp thuận'],
+ u:'KBNN', ap:'KBNN', dur:'1wd', deps:['A2.3.13'],
+ leg:['Điểm b Khoản 3, Khoản 9 Điều 12 Nghị định số 11'], comp:'all', note:'Thời hạn giải quyết 01 ngày làm việc.'},
+{id:'A2.3.15', n:'KBNN – Lập, gửi hồ sơ đề nghị cam kết chi (hoặc điều chỉnh cam kết chi)',
+ docs:['Giấy đề nghị cam kết chi NSNN','Hợp đồng kèm theo'],
+ u:'Các CĐT, Ban QLDA', ap:'—', dur:'~2d', deps:['A2.3.3','A2.3.14','A1.3.5'],
+ leg:['Các Khoản 1 ÷ 4, 6 và 9 Điều 6 Nghị định số 11'], comp:'all', note:'Phụ thuộc đa điều kiện: hợp đồng đã ký, tài khoản đã đăng ký, đã có kế hoạch vốn.'},
+{id:'A2.3.16', n:'KBNN – Kiểm tra tính hợp lệ, hợp pháp và kiểm soát cam kết chi',
+ docs:['Giấy đề nghị cam kết chi có xác nhận của KBNN/Thông báo từ chối'],
+ u:'KBNN', ap:'KBNN', dur:'1wd', deps:['A2.3.15'], leg:['Khoản 8 Điều 6 Nghị định số 11'], comp:'all', note:'Thời hạn 01 ngày làm việc kể từ khi nhận đủ hồ sơ.'},
+{id:'A2.3.17', n:'Sở Tài chính/UBND xã, phường nhập dự toán trên TABMIS theo QĐ giao kế hoạch vốn',
+ docs:['Quyết định giao KH vốn, QĐ điều chỉnh, bổ sung (căn cứ nhập dự toán)'],
+ u:'Sở Tài chính (NS Thành phố); UBND xã, phường và KBNN (NS xã, phường)', ap:'—', dur:'~5d', deps:['A1.3.5'],
+ leg:['Mục 2.5.3 Sổ tay','Thông tư số 123/2014/TT-BTC'], comp:'all'},
+{id:'A2.3.18', n:'KBNN – Lập, gửi hồ sơ đề nghị tạm ứng vốn đầu tư',
+ docs:['Hồ sơ pháp lý của dự án','Giấy đề nghị thanh toán tạm ứng','Bảo lãnh tạm ứng (nếu có)'],
+ u:'Các CĐT, Ban QLDA', ap:'—', dur:'~3d', deps:['A2.3.16','A2.3.17'],
+ leg:['Khoản 2 Điều 8 Nghị định số 11','Các Khoản 1, 2, 3, 4, 6, 7 Điều 8 Nghị định số 254/2025/NĐ-CP'], comp:'all'},
+{id:'A2.3.19', n:'KBNN – Kiểm soát, chi tạm ứng cho đối tượng thụ hưởng',
+ docs:['Chứng từ chuyển tiền/Thông báo từ chối thanh toán'],
+ u:'KBNN', ap:'KBNN', dur:'1wd', deps:['A2.3.18'], leg:['Điểm a, b Khoản 3 Điều 8 Nghị định số 11'], comp:'all', note:'01 ngày làm việc đối với khoản tạm ứng.'},
+{id:'A2.3.20', n:'KBNN – Lập hồ sơ thanh toán khối lượng hoàn thành theo giai đoạn và KBNN kiểm soát, thanh toán (02 ngày làm việc/lần)',
+ docs:['Bảng xác định giá trị khối lượng hoàn thành','Giấy đề nghị thanh toán vốn','Chứng từ báo Nợ'],
+ u:'Các CĐT, Ban QLDA; KBNN', ap:'KBNN', dur:{until:['A2.3.6']}, deps:['A2.3.19'],
+ leg:['Khoản 2 Điều 8, Khoản 4 Điều 12 Nghị định số 11','Điều 8 Nghị định số 254'], comp:'all'},
+{id:'A2.3.21', n:'Tự giám sát, đánh giá đầu tư của CĐT: theo dõi, kiểm tra dự án; báo cáo định kỳ 6 tháng, 01 năm; báo cáo trước khi điều chỉnh',
+ docs:['Báo cáo giám sát, đánh giá đầu tư 6 tháng, năm (theo Thông tư số 05/2023/TT-BKHĐT)'],
+ u:'CĐT', ap:'—', dur:{until:['A2.3.6']}, deps:['A1.2.33'],
+ leg:['Khoản 1 Điều 50, 51; Khoản 4 Điều 100 Nghị định số 29 (theo Sổ tay)'], comp:'all'},
+{id:'A2.3.22', n:'Đánh giá ban đầu, đánh giá giữa kỳ hoặc giai đoạn (dự án QTQG, nhóm A)',
+ docs:['Báo cáo đánh giá ban đầu','Báo cáo đánh giá giữa kỳ'],
+ u:'CĐT', ap:'—', dur:'~30d', deps:['A2.3.6:SS+180'],
+ leg:['Điều 73 Luật ĐTC số 39 (theo Sổ tay)','Điểm a Khoản 1, điểm b Khoản 2 Điều 55; điểm đ Khoản 4 Điều 100 Nghị định số 29'], comp:'all', g:['QTQG','A']},
+{id:'A2.3.23', n:'Giám sát, đánh giá của cơ quan đầu mối (Sở Tài chính): theo dõi; kiểm tra theo kế hoạch, đột xuất, trước điều chỉnh; đánh giá',
+ docs:['Kế hoạch kiểm tra, đánh giá','Báo cáo kết quả kiểm tra, đánh giá dự án'],
+ u:'Sở Tài chính (cơ quan đầu mối cấp Thành phố)', ap:'—', dur:{until:['A2.3.6']}, deps:['A1.2.33'],
+ leg:['Khoản 1, 2 Điều 52, 53; Khoản 2, 3, 4 Điều 50; Điều 55 Nghị định số 29','Mục I.1, I.2 Phụ lục 2 Quy định kèm QĐ số 08/2022/QĐ-UBND'], comp:'all'},
+{id:'A2.3.24', n:'Giám sát dự án ĐTC của cơ quan quản lý nhà nước chuyên ngành',
+ docs:['Báo cáo giám sát chuyên ngành','Văn bản cung cấp thông tin cho cơ quan đầu mối'],
+ u:'Cơ quan QLNN chuyên ngành', ap:'—', dur:{until:['A2.3.6']}, deps:['A1.2.33'],
+ leg:['Điều 54 Nghị định số 29','Điều 9; Khoản 2, 3 Điều 3 Quy định kèm QĐ số 08'], comp:'all'},
+
+/* ---------------- A2.4 ĐIỀU CHỈNH DỰ ÁN, THIẾT KẾ – DỰ TOÁN ---------------- */
+{id:'A2.4.1', n:'Xác định trường hợp phải điều chỉnh dự án (dự án có cấu phần XD)',
+ docs:['Báo cáo đề xuất điều chỉnh dự án'],
+ u:'CĐT, đơn vị TVTK, TVGS, đơn vị thi công (nếu có)', ap:'—', dur:'~7d', deps:['A2.3.6:SS+120'],
+ leg:['Điều 61 Luật Xây dựng 2014 (sửa đổi tại Khoản 18 Điều 1 Luật số 62)','Khoản 2 Điều 46 Luật ĐTC số 58'], comp:'xd', cond:true},
+{id:'A2.4.2', n:'Điều chỉnh CTrĐT khi thay đổi mục tiêu, địa điểm, quy mô và tăng TMĐT lớn hơn TMĐT tại CTrĐT',
+ docs:['Hồ sơ đề nghị điều chỉnh CTrĐT','Quyết định điều chỉnh CTrĐT'],
+ u:'CĐT, cơ quan chuyên môn quản lý ĐTC', ap:'Cấp có thẩm quyền', dur:'~45d', deps:['A2.4.1'],
+ leg:['Khoản 5 Điều 46 Luật ĐTC số 58'], comp:'xd', cond:true},
+{id:'A2.4.3', n:'Cơ quan có thẩm quyền chấp thuận thay đổi mục tiêu, quy mô, địa điểm xây dựng (không phải điều chỉnh CTrĐT)',
+ docs:['Văn bản chấp thuận của cấp có thẩm quyền'],
+ u:'CĐT, cơ quan chuyên môn về xây dựng', ap:'Người có thẩm quyền điều chỉnh dự án', dur:'~15d', deps:['A2.4.1'],
+ leg:['Khoản 4 Điều 61 Luật Xây dựng 2014'], comp:'xd', cond:true, note:'Một trong hai trường hợp A2.4.2 hoặc A2.4.3.'},
+{id:'A2.4.4', n:'Lập, thẩm định, phê duyệt nhiệm vụ – dự toán khảo sát lập BCNCKT điều chỉnh; điều chỉnh KHLCNT, hợp đồng tư vấn (nếu cần)',
+ docs:['Quyết định phê duyệt nhiệm vụ – dự toán khảo sát','Quyết định điều chỉnh KHLCNT'],
+ u:'CĐT, đơn vị tư vấn', ap:'CĐT', dur:'~15d', deps:['A2.4.2','A2.4.3'],
+ leg:['Khoản 1, 2 Điều 10 Nghị định số 10'], comp:'xd', cond:true},
+{id:'A2.4.5', n:'Lập hồ sơ BCNCKT điều chỉnh',
+ docs:['Hồ sơ BCNCKT điều chỉnh','Tờ trình thẩm định dự án điều chỉnh'],
+ u:'CĐT, đơn vị tư vấn', ap:'—', dur:'~30d', deps:['A2.4.4'], leg:['Khoản 1, 2 Điều 10 Nghị định số 10'], comp:'xd', cond:true},
+{id:'A2.4.6', n:'Thẩm định hồ sơ BCNCKT điều chỉnh',
+ docs:['Báo cáo kết quả thẩm định dự án điều chỉnh'],
+ u:'Sở quản lý XD chuyên ngành/Phòng Kinh tế cấp xã', ap:'—', dur:{QTQG:'~40d', A:'~40d', B:'~30d', C:'~20d'}, deps:['A2.4.5'],
+ leg:['Điều 23 Nghị định số 175 (cơ quan chuyên môn về XD)','Điều 12 Nghị định số 15 (người quyết định đầu tư)'], comp:'xd', cond:true,
+ note:'Sổ tay không quy định riêng thời hạn thẩm định điều chỉnh – ước tính bằng thời hạn thẩm định dự án.'},
+{id:'A2.4.7', n:'Phê duyệt điều chỉnh dự án',
+ docs:['Quyết định phê duyệt điều chỉnh dự án'],
+ u:'Người quyết định đầu tư', ap:'Người quyết định đầu tư', dur:{QTQG:'~7d', A:'~7d', B:'~5d', C:'~5d'}, deps:['A2.4.6'],
+ leg:['Khoản 3 Điều 46 Luật ĐTC số 58'], comp:'xd', cond:true},
+{id:'A2.4.8', n:'Xác định các trường hợp được điều chỉnh dự án (dự án không có cấu phần XD)',
+ docs:['Báo cáo đề xuất điều chỉnh dự án'], u:'CĐT', ap:'—', dur:'~7d', deps:['A2.3.6:SS+120'],
+ leg:['Khoản 2 Điều 46 Luật ĐTC số 58'], comp:'kxd', cond:true},
+{id:'A2.4.9', n:'Điều chỉnh CTrĐT trước khi điều chỉnh dự án (trường hợp tăng TMĐT lớn hơn TMĐT tại CTrĐT)',
+ docs:['Hồ sơ đề nghị điều chỉnh CTrĐT','Quyết định điều chỉnh CTrĐT'],
+ u:'CĐT, cơ quan chuyên môn quản lý ĐTC', ap:'Người/Cấp có thẩm quyền', dur:'~45d', deps:['A2.4.8'],
+ leg:['Khoản 5 Điều 46 Luật ĐTC số 58'], comp:'kxd', cond:true},
+{id:'A2.4.10', n:'Thẩm định, quyết định điều chỉnh dự án không có cấu phần XD',
+ docs:['Báo cáo thẩm định','Quyết định điều chỉnh dự án'],
+ u:'CĐT, cơ quan chuyên môn quản lý ĐTC', ap:'Người có thẩm quyền (Khoản 3 Điều 46)', dur:'~30d', deps:['A2.4.9'],
+ leg:['Khoản 3, 6 Điều 46 Luật ĐTC số 58','Các Khoản 3, 4, 5 Điều 25 Nghị định số 85'], comp:'kxd', cond:true},
+{id:'A2.4.11', n:'Lập nhiệm vụ khảo sát, thiết kế xây dựng điều chỉnh, bao gồm dự toán (nếu có)',
+ docs:['Nhiệm vụ KS, TK điều chỉnh'], u:'CĐT, đơn vị tư vấn', ap:'—', dur:'~7d', deps:['A2.3.6:SS+150'],
+ leg:['Luật Xây dựng 2014, Luật số 62','Điều 30 Nghị định số 175'], comp:'xd', cond:true},
+{id:'A2.4.12', n:'Phê duyệt nhiệm vụ khảo sát, thiết kế xây dựng điều chỉnh',
+ docs:['Quyết định phê duyệt nhiệm vụ KS, TK điều chỉnh'], u:'CĐT', ap:'CĐT', dur:'~5d', deps:['A2.4.11'],
+ leg:['Điều 76 Luật Xây dựng 2014','Điều 85 Luật Xây dựng 2014 (sửa đổi tại Khoản 27 Điều 1 Luật số 62)','Điều 30 Nghị định số 175','Điều 14 Nghị định số 10'], comp:'xd', cond:true},
+{id:'A2.4.13', n:'Điều chỉnh KHLCNT, hợp đồng tư vấn (nếu cần)',
+ docs:['Quyết định điều chỉnh KHLCNT','Phụ lục hợp đồng tư vấn'], u:'CĐT, đơn vị tư vấn', ap:'CĐT', dur:'~10d', deps:['A2.4.12'],
+ leg:['Luật Đấu thầu năm 2023'], comp:'xd', cond:true},
+{id:'A2.4.14', n:'Lập hồ sơ thiết kế điều chỉnh',
+ docs:['Hồ sơ thiết kế điều chỉnh','Dự toán điều chỉnh'], u:'CĐT, đơn vị tư vấn', ap:'—', dur:'~20d', deps:['A2.4.13'],
+ leg:['Các Điều 79, 80 Luật Xây dựng 2014','Các Điều 11, 12 Nghị định số 10'], comp:'xd', cond:true},
+{id:'A2.4.15', n:'CĐT thẩm định thiết kế điều chỉnh',
+ docs:['Báo cáo thẩm định thiết kế điều chỉnh của CĐT'], u:'CĐT', ap:'—', dur:'~10d', deps:['A2.4.14'],
+ leg:['Điều 82, 83 Luật Xây dựng 2014 (sửa đổi tại Khoản 24, 25 Điều 1 Luật số 62)','Điều 49 Nghị định số 175'], comp:'xd', cond:true},
+{id:'A2.4.16', n:'Cơ quan chuyên môn về XD thẩm định thiết kế điều chỉnh (trường hợp thay đổi địa chất, tải trọng, giải pháp kết cấu, vật liệu kết cấu chịu lực, biện pháp thi công ảnh hưởng an toàn chịu lực)',
+ docs:['Văn bản thông báo kết quả thẩm định thiết kế điều chỉnh'], u:'Sở quản lý XD công trình chuyên ngành', ap:'—', dur:{cap:{DB_I:'40d', II_III:'30d', KHAC:'20d'}}, deps:['A2.4.14'],
+ leg:['Khoản 2 Điều 83a Luật Xây dựng 2014 (bổ sung tại Khoản 26 Điều 1 Luật số 62)','Các Điều 44 ÷ 47 Nghị định số 175'], comp:'xd', cond:true,
+ note:'≤ 40 ngày (cấp I, cấp đặc biệt); ≤ 30 ngày (cấp II, III); ≤ 20 ngày (còn lại).'},
+{id:'A2.4.17', n:'CĐT phê duyệt thiết kế xây dựng điều chỉnh',
+ docs:['Quyết định phê duyệt thiết kế, dự toán điều chỉnh'], u:'CĐT', ap:'CĐT', dur:'~5d', deps:['A2.4.15','A2.4.16'],
+ leg:['Khoản 8 Điều 82 Luật Xây dựng 2014 (sửa đổi tại Khoản 24 Điều 1 Luật số 62)','Các Điều 48, 49 Nghị định số 175','Điều 14 Nghị định số 10'], comp:'xd', cond:true},
+
+/* ---------------- A3.1 KIỂM TRA NGHIỆM THU HOÀN THÀNH ---------------- */
+{id:'A3.1.1', n:'CĐT gửi hồ sơ đề nghị kiểm tra công tác nghiệm thu hoàn thành tới cơ quan chuyên môn về XD (trước 15 ngày – cấp đặc biệt, I; trước 10 ngày – còn lại)',
+ docs:['Văn bản đề nghị kiểm tra công tác nghiệm thu','01 bộ hồ sơ hoàn thành công trình'],
+ u:'CĐT', ap:'—', dur:{cap:{DB_I:'15d', II_III:'10d', KHAC:'10d'}}, deps:['A2.3.6:FF'],
+ leg:['Khoản 6 Điều 24 Nghị định số 06'], comp:'xd', note:'Quan hệ Kết thúc – Kết thúc: hồ sơ được gửi trước ngày dự kiến nghiệm thu hoàn thành.'},
+{id:'A3.1.2', n:'Nghiệm thu hoàn thành hạng mục công trình, công trình xây dựng',
+ docs:['Biên bản nghiệm thu hoàn thành hạng mục công trình, công trình xây dựng'],
+ u:'CĐT; Nhà thầu TVGS; Nhà thầu TVTK; Nhà thầu thi công', ap:'CĐT', dur:'~7d', deps:['A2.3.6','A3.1.1'],
+ leg:['Điều 23 Nghị định số 06 (sửa đổi tại điểm b Khoản 5 Điều 11 Nghị định số 35)'], comp:'all',
+ alt:{kxd:{n:'Nghiệm thu hoàn thành, bàn giao sản phẩm của dự án không có cấu phần XD', docs:['Biên bản nghiệm thu, bàn giao sản phẩm'], u:'CĐT; Nhà thầu cung cấp', leg:['Luật ĐTC số 58 (Sổ tay không quy định chi tiết)'], dur:'~15d'}}},
+{id:'A3.1.3', n:'Cơ quan chuyên môn về XD kiểm tra điều kiện nghiệm thu; ra văn bản chấp thuận (hoặc không chấp thuận) kết quả nghiệm thu của CĐT',
+ docs:['Văn bản chấp thuận kết quả nghiệm thu/Văn bản không chấp thuận nêu nội dung tồn tại cần khắc phục'],
+ u:'Cơ quan chuyên môn về xây dựng', ap:'Cơ quan chuyên môn về xây dựng', dur:{cap:{DB_I:'30d', II_III:'20d', KHAC:'20d'}}, deps:['A3.1.1:SS'],
+ leg:['Khoản 4, 6 Điều 24 Nghị định số 06 (sửa đổi tại điểm a, b Khoản 6 Điều 11 Nghị định số 35)','Điều 123 Luật Xây dựng 2014 (sửa đổi tại Khoản 45 Điều 1 Luật số 62)'], comp:'xd',
+ note:'Không quá 30 ngày (công trình cấp I, cấp đặc biệt); 20 ngày (công trình còn lại) – tính từ khi nhận hồ sơ.'},
+
+/* ---------------- A3.2 BÀN GIAO ---------------- */
+{id:'A3.2.1', n:'Lập và lưu trữ hồ sơ hoàn thành công trình; lập bản vẽ hoàn công',
+ docs:['Hồ sơ hoàn thành công trình','Bản vẽ hoàn công (Phụ lục IIB Nghị định số 06)'],
+ u:'Nhà thầu thi công; CĐT; Nhà thầu TVGS; Nhà thầu TVTK', ap:'—', dur:'~15d', deps:['A3.1.2:SS'],
+ leg:['Điều 26 Nghị định số 06','Phụ lục IIB Nghị định số 06'], comp:'xd'},
+{id:'A3.2.2', n:'Hoàn trả mặt bằng', docs:['Biên bản hoàn trả mặt bằng'], u:'Nhà thầu thi công', ap:'—', dur:'~7d', deps:['A3.1.2'],
+ leg:['Mục 2.3.2 a.2 (11) Sổ tay'], comp:'xd'},
+{id:'A3.2.3', n:'Bàn giao công trình xây dựng đưa vào sử dụng (bản vẽ hoàn công, quy trình vận hành, quy trình bảo trì, danh mục thiết bị, phụ tùng, vật tư dự trữ)',
+ docs:['Biên bản bàn giao công trình','Quy trình hướng dẫn vận hành','Quy trình bảo trì công trình','Danh mục thiết bị, phụ tùng, vật tư dự trữ thay thế'],
+ u:'CĐT; các nhà thầu thi công XDCT', ap:'—', dur:'~5d', deps:['A3.1.2','A3.1.3','A3.2.1','A3.2.2'],
+ leg:['Điều 124 Luật Xây dựng 2014','Điều 27 Nghị định số 06 (sửa đổi tại Khoản 7 Điều 11 Nghị định số 35)'], comp:'all'},
+{id:'A3.2.4', n:'Báo cáo đánh giá kết thúc dự án (dự án nhóm A, B, C) khi dự án hoàn thành bàn giao',
+ docs:['Báo cáo đánh giá kết thúc dự án'], u:'CĐT', ap:'—', dur:'~30d', deps:['A3.2.3'],
+ leg:['Điều 73 Luật ĐTC số 39 (theo Sổ tay)','Điểm b Khoản 1, điểm a Khoản 2 Điều 55; điểm c Khoản 4 Điều 100 Nghị định số 29'], comp:'all'},
+
+/* ---------------- A3.3 QUYẾT TOÁN ---------------- */
+{id:'A3.3.1', n:'Bước 1: Lập, trình phê duyệt quyết toán chi phí bồi thường, hỗ trợ và tái định cư hoàn thành',
+ docs:['Báo cáo quyết toán chi phí BT, HT & TĐC','Quyết định phê duyệt quyết toán chi phí BT, HT & TĐC'],
+ u:'Tổ chức làm nhiệm vụ bồi thường, GPMB', ap:'Chủ tịch UBND cấp xã (được ủy quyền)', dur:'~30d', deps:['A2.2.22'],
+ leg:['Khoản 3 Điều 31 Nghị định số 254','Khoản 1 Điều 23 Quy định kèm QĐ số 15','Khoản 7 Điều 27 Nghị định số 88/2024/NĐ-CP'], comp:'xd', gp:true},
+{id:'A3.3.2', n:'Bước 2: Gửi quyết định phê duyệt quyết toán chi phí BT, HT & TĐC tới CĐT để tổng hợp vào báo cáo quyết toán dự án',
+ docs:['Văn bản gửi quyết định phê duyệt quyết toán chi phí BT, HT & TĐC'],
+ u:'Tổ chức làm nhiệm vụ BT, GPMB; CĐT', ap:'—', dur:'~3d', deps:['A3.3.1'], leg:['Điểm b Khoản 3 Điều 31 Nghị định số 254'], comp:'xd', gp:true},
+{id:'A3.3.3', n:'LCNT kiểm toán độc lập và kiểm toán báo cáo quyết toán dự án hoàn thành (bắt buộc với QTQG, nhóm A; nhóm B, C do người quyết định đầu tư quyết định)',
+ docs:['KHLCNT gói thầu kiểm toán','Hợp đồng kiểm toán','Báo cáo kiểm toán quyết toán dự án hoàn thành'],
+ u:'CĐT; Nhà thầu kiểm toán độc lập', ap:'CĐT', dur:{QTQG:'~120d', A:'~120d', B:'~90d', C:'~60d'}, deps:['A3.2.3'],
+ leg:['Luật Đấu thầu năm 2023','Nghị định số 24 (theo Sổ tay)','Khoản 3 Điều 35 Nghị định số 99 (theo Sổ tay)'], comp:'all'},
+{id:'A3.3.4', n:'Bước 3: Lập hồ sơ quyết toán dự án hoàn thành gửi cơ quan thẩm tra',
+ docs:['Báo cáo quyết toán dự án hoàn thành (biểu mẫu Thông tư số 91/2025/TT-BTC)','Hồ sơ pháp lý, hợp đồng, biên bản nghiệm thu, quyết toán hợp đồng','Báo cáo kiểm toán (nếu có)'],
+ u:'CĐT; các nhà thầu', ap:'—', dur:QT_LAP, deps:['A3.2.3','A3.3.2','A3.3.3:FF'],
+ leg:['Điều 46 Nghị định số 254/2025/NĐ-CP','Thông tư số 91/2025/TT-BTC'], comp:'all',
+ note:'Thời gian tối đa: QTQG 09 tháng; nhóm A 09 tháng; nhóm B 06 tháng; nhóm C 04 tháng.'},
+{id:'A3.3.5', n:'Bước 4: Thẩm tra quyết toán dự án hoàn thành',
+ docs:['Báo cáo kết quả thẩm tra quyết toán dự án hoàn thành'],
+ u:'Sở Tài chính/Phòng Kinh tế (Kinh tế – HT&ĐT) cấp xã/Tổ thẩm tra quyết toán', ap:'—', dur:QT_TRA, deps:['A3.3.4'],
+ leg:['Các Điều 35 ÷ 43 Nghị định số 254'], comp:'all',
+ note:'Thời hạn thẩm tra tối đa: QTQG 08 tháng; nhóm A 08 tháng; nhóm B 04 tháng; nhóm C 03 tháng.'},
+{id:'A3.3.6', n:'Bước 5: Phê duyệt quyết toán vốn ĐTC dự án hoàn thành',
+ docs:['Hồ sơ trình phê duyệt quyết toán','Quyết định phê duyệt quyết toán vốn ĐTC dự án hoàn thành'],
+ u:'Sở Tài chính/Phòng Kinh tế cấp xã trình', ap:'Chủ tịch UBND Thành phố (QTQG, nhóm A); Giám đốc Sở Tài chính/Chủ tịch UBND cấp xã (nhóm B, C)', dur:QT_DUYET, deps:['A3.3.5'],
+ leg:['Điểm a, b Khoản 1 Điều 34; Điều 44; Điều 46 Nghị định số 254','Điều 23 Quy định kèm QĐ số 15'], comp:'all',
+ note:'Thời gian tối đa: QTQG 01 tháng; nhóm A 01 tháng; nhóm B 20 ngày; nhóm C 15 ngày.'},
+{id:'A3.3.7', n:'Thanh toán công nợ, thu hồi hết số dư tạm ứng (điều kiện tất toán tài khoản)',
+ docs:['Bảng đối chiếu công nợ','Chứng từ thanh toán, thu hồi tạm ứng'],
+ u:'CĐT, Ban QLDA', ap:'—', dur:'~30d', deps:['A3.3.6'],
+ leg:['Khoản 2 Điều 11 Thông tư số 185/2015/TT-BTC','Điều 13 Nghị định số 11'], comp:'all', note:'Vốn trả nợ quyết toán dự án hoàn thành được thanh toán linh hoạt theo Phụ lục 1.3.'},
+{id:'A3.3.8', n:'Bước 6: Hồ sơ tất toán tài khoản; KBNN đối chiếu, xác nhận số dư, tất toán và gửi thông báo',
+ docs:['Văn bản đề nghị tất toán tài khoản','Bảng đối chiếu dự toán và tình hình sử dụng kinh phí/Bảng xác nhận số dư tài khoản tiền gửi','Thông báo tất toán tài khoản của KBNN'],
+ u:'CĐT, Ban QLDA; KBNN', ap:'KBNN', dur:'~10d', deps:['A3.3.7'],
+ leg:['Nghị định số 11','Thông tư số 185'], comp:'all'},
+{id:'A3.3.9', n:'Sở Tài chính đóng mã dự án',
+ docs:['Bảng thống kê đơn vị có quan hệ với ngân sách ngừng hoạt động','Văn bản đóng mã dự án'],
+ u:'Sở Tài chính', ap:'Sở Tài chính', dur:'~15d', deps:['A3.3.8'], leg:['Thông tư số 185'], comp:'all'},
+
+/* ---------------- A3.4 BẢO HÀNH, BẢO TRÌ ---------------- */
+{id:'A3.4.1', n:'Bảo hành công trình xây dựng',
+ docs:['Bảo lãnh bảo hành','Biên bản xác nhận hoàn thành bảo hành'],
+ u:'Các nhà thầu thi công, cung ứng thiết bị', ap:'—', dur:{cap:{DB_I:'~24m', II_III:'~12m', KHAC:'~12m'}}, deps:['A3.2.3'],
+ leg:['Khoản 1, 2, 3 Điều 125 Luật Xây dựng 2014','Điều 28, 29 Nghị định số 06 (thời gian: Khoản 5, 6 Điều 28)'], comp:'xd',
+ note:'Sổ tay dẫn chiếu Khoản 5, 6 Điều 28 Nghị định số 06 mà không nêu số tháng – thời lượng ước tính (24 tháng cấp đặc biệt, cấp I; 12 tháng công trình khác).'},
+{id:'A3.4.2', n:'Lập và phê duyệt quy trình bảo trì công trình xây dựng',
+ docs:['Quy trình bảo trì công trình xây dựng'],
+ u:'Nhà thầu TKXD; nhà thầu cung cấp, lắp đặt thiết bị; CĐT; chủ sở hữu/người quản lý sử dụng', ap:'CĐT', dur:'~30d', deps:['A3.1.2:FF'],
+ leg:['Điều 126 Luật Xây dựng 2014 (sửa đổi tại Khoản 47 Điều 1 Luật số 62)','Điều 31 Nghị định số 06'], comp:'xd'},
+{id:'A3.4.3', n:'Lập kế hoạch và dự toán kinh phí bảo trì công trình xây dựng',
+ docs:['Kế hoạch bảo trì','Dự toán kinh phí bảo trì'], u:'Chủ sở hữu/Người quản lý sử dụng công trình', ap:'—', dur:'~30d', deps:['A3.2.3','A3.4.2'],
+ leg:['Điều 32 Nghị định số 06'], comp:'xd'},
+{id:'A3.4.4', n:'Thực hiện bảo trì và quản lý chất lượng công việc bảo trì',
+ docs:['Hồ sơ thực hiện bảo trì','Biên bản nghiệm thu công việc bảo trì'], u:'Chủ sở hữu/Người quản lý sử dụng công trình', ap:'—', dur:'~365d', deps:['A3.4.3'],
+ leg:['Điều 126 Luật Xây dựng 2014 (sửa đổi tại Khoản 47 Điều 1 Luật số 62)','Điều 33 Nghị định số 06'], comp:'xd', note:'Công việc thường xuyên trong suốt vòng đời công trình; hiển thị 01 năm đầu (ước tính).'},
+{id:'A3.4.5', n:'Đánh giá an toàn công trình',
+ docs:['Báo cáo đánh giá an toàn công trình'], u:'UBND Thành phố; tổ chức đánh giá an toàn công trình; chủ sở hữu/người quản lý sử dụng', ap:'—', dur:'~30d', deps:['A3.4.4:SS+180'],
+ leg:['Khoản 4, 5 Điều 126 Luật Xây dựng 2014 (sửa đổi tại Khoản 47 Điều 1 Luật số 62)','Các Điều 36 ÷ 39 Nghị định số 06'], comp:'xd'},
+{id:'A3.4.6', n:'Lập và quản lý hồ sơ bảo trì công trình xây dựng',
+ docs:['Hồ sơ bảo trì công trình'], u:'CĐT; chủ sở hữu/người quản lý sử dụng công trình', ap:'—', dur:{until:['A3.4.4']}, deps:['A3.4.3'],
+ leg:['Khoản 7, 8 Điều 34 Nghị định số 06'], comp:'xd'},
+{id:'A3.4.7', n:'Chủ sử dụng: báo cáo giám sát, đánh giá tình hình khai thác, vận hành dự án hằng năm; báo cáo đánh giá tác động của dự án',
+ docs:['Báo cáo GSĐG tình hình khai thác, vận hành','Báo cáo đánh giá tác động của dự án'], u:'Chủ sử dụng', ap:'—', dur:'~365d', deps:['A3.2.3'],
+ leg:['Khoản 2 Điều 51; Khoản 5 Điều 100 Nghị định số 29','Điều 73 Luật ĐTC số 39 (theo Sổ tay)'], comp:'all'}
+];
+
+const TASKS_B = [
+{id:'B1.1.1', n:'Xác định tình huống khẩn cấp',
+ docs:['Báo cáo hiện trạng, tình huống khẩn cấp'], u:'Cơ quan chuyên môn quản lý ngành, lĩnh vực; UBND các cấp', ap:'—', dur:'~1d', deps:[],
+ leg:['Khoản 15 Điều 4 Luật ĐTC số 58'], comp:'all'},
+{id:'B1.1.2', n:'Đề xuất công trình xây dựng khẩn cấp (dự án ĐTC có cấu phần xây dựng)',
+ docs:['Tờ trình đề xuất thực hiện XDCT khẩn cấp','Báo cáo đánh giá hiện trạng, phạm vi, quy mô công trình khẩn cấp'],
+ u:'Cơ quan chuyên môn quản lý ngành, lĩnh vực', ap:'—', dur:'~2d', deps:['B1.1.1'],
+ leg:['Khoản 15 Điều 4 Luật ĐTC số 58','Điểm a Khoản 1 Điều 130 Luật Xây dựng 2014 (sửa đổi tại Khoản 48 Điều 1 Luật số 62)'], comp:'xd'},
+{id:'B1.1.3', n:'Đề xuất dự án ĐTC khẩn cấp (dự án ĐTC không có cấu phần xây dựng)',
+ docs:['Tờ trình đề xuất dự án ĐTC khẩn cấp'], u:'Cơ quan chuyên môn quản lý ngành, lĩnh vực', ap:'—', dur:'~2d', deps:['B1.1.1'],
+ leg:['Khoản 15 Điều 4 Luật ĐTC số 58'], comp:'kxd'},
+{id:'B1.1.4', n:'Ban hành Lệnh xây dựng công trình khẩn cấp',
+ docs:['Lệnh xây dựng công trình khẩn cấp'], u:'Chủ tịch UBND các cấp', ap:'Chủ tịch UBND các cấp', dur:'~1d', deps:['B1.1.2'],
+ leg:['Khoản 1, 2 Điều 69 Nghị định số 175','Khoản 1 Điều 45 Luật ĐTC số 58'], comp:'xd'},
+{id:'B1.1.5', n:'Ban hành Quyết định giao nhiệm vụ thực hiện dự án ĐTC khẩn cấp',
+ docs:['Quyết định giao nhiệm vụ thực hiện dự án ĐTC khẩn cấp'], u:'Chủ tịch UBND các cấp', ap:'Chủ tịch UBND các cấp', dur:'~1d', deps:['B1.1.3'],
+ leg:['Khoản 1 Điều 45 Luật ĐTC số 58'], comp:'kxd'},
+{id:'B1.1.6', n:'Giao tổ chức lập, thẩm định và quyết định đầu tư dự án',
+ docs:['Văn bản giao nhiệm vụ lập, thẩm định, quyết định đầu tư dự án khẩn cấp'], u:'Người có thẩm quyền', ap:'Người có thẩm quyền', dur:'~1d', deps:['B1.1.4','B1.1.5'],
+ leg:['Khoản 2 Điều 45 Luật ĐTC số 58'], comp:'all'},
+
+{id:'B2.1.1', n:'Quyết định cơ chế đặc thù tổ chức thực hiện CTXD khẩn cấp (điểm a Khoản 1 Điều 130 Luật XD)',
+ docs:['Quyết định về cơ chế đặc thù tổ chức thực hiện công trình khẩn cấp'], u:'Người được giao quản lý, thực hiện XDCT', ap:'Người được giao quản lý, thực hiện XDCT', dur:'~1d', deps:['B1.1.6'],
+ leg:['Điểm a Khoản 1, Khoản 2 Điều 130 Luật Xây dựng 2014 (sửa đổi tại Khoản 48 Điều 1 Luật số 62)','Khoản 3, 4, 5 Điều 69 Nghị định số 175'], comp:'xd'},
+{id:'B2.1.2', n:'Quyết định cơ chế tổ chức thực hiện dự án ĐTC khẩn cấp (cấp có thẩm quyền có thể ủy quyền cho CĐT quyết định)',
+ docs:['Quyết định/Văn bản ủy quyền về cơ chế tổ chức thực hiện'], u:'Cấp có thẩm quyền quyết định đầu tư (hoặc CĐT được ủy quyền)', ap:'Cấp có thẩm quyền quyết định đầu tư', dur:'~1d', deps:['B1.1.6'],
+ leg:['Khoản 2 Điều 46 Luật ĐTC số 58','Khoản 5 Điều 26 Nghị định số 85'], comp:'kxd'},
+{id:'B2.1.3', n:'Thủ tướng Chính phủ quyết định cơ chế đối với CTXD khẩn cấp quy định tại điểm b Khoản 1 Điều 130 Luật XD (nếu có)',
+ docs:['Quyết định của Thủ tướng Chính phủ'], u:'Thủ tướng Chính phủ', ap:'Thủ tướng Chính phủ', dur:'~5d', deps:['B1.1.6'],
+ leg:['Khoản 3 Điều 130 Luật Xây dựng 2014 (sửa đổi tại Khoản 48 Điều 1 Luật số 62)'], comp:'xd', cond:true},
+{id:'B2.2.1', n:'Giao thầu khảo sát, tổ chức thực hiện dự án, công trình xây dựng khẩn cấp',
+ docs:['Quyết định giao thầu','Văn bản giao việc cho nhà thầu'], u:'Người được giao quản lý thực hiện dự án, công trình', ap:'—', dur:'~3d', deps:['B2.1.1','B2.1.2','B2.1.3:SS'],
+ leg:['Khoản 3 Điều 69 Nghị định số 175','Khoản 5 Điều 26 Nghị định số 85'], comp:'all',
+ note:'Các bước 2, 3, 4, 5 được thực hiện song song.'},
+{id:'B2.2.2', n:'Khảo sát, thi công xây dựng công trình khẩn cấp (giám sát, quản lý chất lượng)',
+ docs:['Nhật ký thi công','Biên bản nghiệm thu công việc, giai đoạn'], u:'Người được giao quản lý thực hiện công trình; nhà thầu', ap:'—', dur:{QTQG:'~180d', A:'~120d', B:'~90d', C:'~60d'}, deps:['B2.2.1'],
+ leg:['Điều 130 Luật Xây dựng 2014 (sửa đổi tại Khoản 48 Điều 1 Luật số 62)','Điều 69 Nghị định số 175'], comp:'xd'},
+{id:'B2.2.3', n:'Tổ chức thực hiện dự án ĐTC khẩn cấp (cung cấp hàng hóa, dịch vụ)',
+ docs:['Hợp đồng/văn bản giao việc','Biên bản giao nhận'], u:'Người được giao quản lý thực hiện dự án; nhà thầu', ap:'—', dur:{QTQG:'~120d', A:'~90d', B:'~60d', C:'~45d'}, deps:['B2.2.1'],
+ leg:['Điều 45 Luật ĐTC số 58','Khoản 5 Điều 26 Nghị định số 85'], comp:'kxd'},
+{id:'B2.3.1', n:'(4.1a) Hoàn thiện hồ sơ đề xuất dự án đầu tư khẩn cấp',
+ docs:['Hồ sơ đề xuất dự án đầu tư khẩn cấp','Tờ trình thẩm định'], u:'Cơ quan chuyên môn hoặc đơn vị có chức năng', ap:'—', dur:'~15d', deps:['B1.1.6','B2.2.1:SS'],
+ leg:['Khoản 2 Điều 45 Luật ĐTC số 58'], comp:'all', note:'Song song (bắt đầu cùng lúc) với giao thầu thực hiện.'},
+{id:'B2.3.2', n:'(4.1b) Thẩm định hồ sơ đề xuất dự án đầu tư khẩn cấp',
+ docs:['Báo cáo thẩm định dự án đầu tư khẩn cấp'], u:'Cơ quan chuyên môn quản lý ĐTC hoặc cơ quan chuyên môn về XD chuyên ngành trực thuộc cấp quyết định đầu tư', ap:'—',
+ dur:{QTQG:'~20d', A:'~15d', B:'~10d', C:'~7d'}, deps:['B2.3.1'], leg:['Khoản 2 Điều 45 Luật ĐTC số 58'], comp:'all'},
+{id:'B2.3.3', n:'(4.1c) Phê duyệt đề xuất dự án đầu tư khẩn cấp',
+ docs:['Quyết định phê duyệt dự án đầu tư khẩn cấp'], u:'Cấp/Người có thẩm quyền', ap:'Cấp/Người có thẩm quyền', dur:'~5d', deps:['B2.3.2'],
+ leg:['Khoản 2 Điều 45 Luật ĐTC số 58'], comp:'all'},
+{id:'B2.3.4', n:'(4.2) Lập, thẩm định và phê duyệt thiết kế – dự toán (sau TKCS)',
+ docs:['Hồ sơ thiết kế – dự toán','Quyết định phê duyệt thiết kế – dự toán'], u:'Người được giao quản lý THDA, công trình và nhà thầu tư vấn', ap:'Người được giao quản lý THDA', dur:'~30d', deps:['B2.3.3'],
+ leg:['Khoản 3 Điều 45 Luật ĐTC số 58'], comp:'xd'},
+{id:'B2.3.5', n:'(4.3) Hoàn thiện thủ tục giao thầu (hợp đồng)',
+ docs:['Hợp đồng hoàn thiện với nhà thầu'], u:'Người được giao quản lý THDA, công trình và nhà thầu', ap:'—', dur:'~10d', deps:['B2.3.3','B2.2.1'],
+ leg:['Khoản 3 Điều 69 Nghị định số 175','Khoản 5 Điều 26 Nghị định số 85'], comp:'all'},
+{id:'B2.4.1', n:'Tạm ứng vốn dự án, công trình khẩn cấp',
+ docs:['Giấy đề nghị tạm ứng','Hồ sơ pháp lý (lệnh/quyết định khẩn cấp, văn bản giao thầu)'], u:'Người được giao quản lý THDA, công trình; KBNN', ap:'KBNN', dur:'~5d', deps:['B2.2.1'],
+ leg:['Điều 16 Nghị định số 254'], comp:'all'},
+{id:'B2.4.2', n:'Thanh toán khối lượng hoàn thành dự án, công trình khẩn cấp',
+ docs:['Bảng xác định khối lượng hoàn thành','Giấy đề nghị thanh toán'], u:'Người được giao quản lý THDA, công trình và nhà thầu; KBNN', ap:'KBNN', dur:{until:['B2.2.2','B2.2.3']}, deps:['B2.4.1','B2.3.5'],
+ leg:['Điều 16 Nghị định số 254'], comp:'all'},
+
+{id:'B3.1.1', n:'Kiểm tra, đánh giá lại chất lượng công trình đã được xây dựng và thực hiện bảo hành công trình',
+ docs:['Báo cáo kiểm tra, đánh giá chất lượng công trình','Biên bản nghiệm thu'], u:'Người được giao quản lý THDA, công trình', ap:'—', dur:'~15d', deps:['B2.2.2','B2.3.4'],
+ leg:['Khoản 4 Điều 130 Luật Xây dựng 2014 (sửa đổi tại Khoản 48 Điều 1 Luật số 62)','Khoản 5 Điều 69 Nghị định số 175'], comp:'xd'},
+{id:'B3.1.2', n:'Hoàn thiện hồ sơ hoàn thành công trình, dự án',
+ docs:['Hồ sơ hoàn thành công trình/dự án'], u:'Người được giao quản lý THDA, công trình', ap:'—', dur:'~15d', deps:['B3.1.1','B2.2.3','B2.3.5'],
+ leg:['Khoản 4 Điều 130 Luật Xây dựng 2014','Khoản 5 Điều 69 Nghị định số 175'], comp:'all'},
+{id:'B3.2.1', n:'Lập kế hoạch quản lý sử dụng công trình hoặc phá dỡ công trình để hoàn trả mặt bằng (nếu CTXD khẩn cấp không phù hợp quy hoạch)',
+ docs:['Kế hoạch quản lý sử dụng công trình/Phương án phá dỡ, hoàn trả mặt bằng'], u:'Người được giao quản lý sử dụng công trình', ap:'—', dur:'~15d', deps:['B3.1.2'],
+ leg:['Khoản 5 Điều 130 Luật Xây dựng 2014 (sửa đổi tại Khoản 48 Điều 1 Luật số 62)'], comp:'xd'},
+{id:'B3.2.2', n:'Lưu trữ hồ sơ, tài liệu theo quy định của pháp luật về xây dựng',
+ docs:['Hồ sơ lưu trữ công trình'], u:'Người được giao QL THDA và người được giao QLSD công trình', ap:'—', dur:'~10d', deps:['B3.1.2'],
+ leg:['Điểm b Khoản 4 Điều 130 Luật Xây dựng 2014 (sửa đổi tại Khoản 48 Điều 1 Luật số 62)'], comp:'all'},
+{id:'B3.2.3', n:'Lập hồ sơ quyết toán dự án, công trình khẩn cấp hoàn thành',
+ docs:['Báo cáo quyết toán dự án hoàn thành'], u:'Người được giao quản lý THDA', ap:'—', dur:QT_LAP, deps:['B3.1.2','B2.4.2'],
+ leg:['Điểm c Khoản 4 Điều 130 Luật Xây dựng 2014','Điều 16, Điều 46 Nghị định số 254'], comp:'all',
+ note:'Sổ tay không quy định riêng cho công trình khẩn cấp – áp dụng thời hạn tối đa chung (QTQG, A 09 tháng; B 06 tháng; C 04 tháng).'},
+{id:'B3.2.4', n:'Thẩm tra quyết toán dự án, công trình khẩn cấp hoàn thành',
+ docs:['Báo cáo thẩm tra quyết toán'], u:'Sở Tài chính/Phòng Kinh tế cấp xã', ap:'—', dur:QT_TRA, deps:['B3.2.3'],
+ leg:['Các Điều 35 ÷ 43 Nghị định số 254'], comp:'all'},
+{id:'B3.2.5', n:'Phê duyệt quyết toán dự án, công trình khẩn cấp hoàn thành',
+ docs:['Quyết định phê duyệt quyết toán'], u:'Sở Tài chính/Phòng Kinh tế cấp xã trình', ap:'Người có thẩm quyền phê duyệt quyết toán', dur:QT_DUYET, deps:['B3.2.4'],
+ leg:['Điều 34, Điều 46 Nghị định số 254'], comp:'all'},
+{id:'B3.2.6', n:'Tất toán tài khoản, đóng mã dự án',
+ docs:['Thông báo tất toán tài khoản','Văn bản đóng mã dự án'], u:'CĐT; KBNN; Sở Tài chính', ap:'KBNN; Sở Tài chính', dur:'~25d', deps:['B3.2.5'],
+ leg:['Điều 13 Nghị định số 11','Thông tư số 185'], comp:'all'}
+];
+
+const TASKS = {A:TASKS_A, B:TASKS_B};
+
+const UNIT_FILTERS = [
+  ['', 'Tất cả đơn vị', null],
+  ['cdt', 'Chủ đầu tư (CĐT)', /CĐT|chủ đầu tư/i],
+  ['ubnd', 'UBND / Chủ tịch UBND các cấp', /UBND/],
+  ['hdnd', 'HĐND', /HĐND/],
+  ['stc', 'Sở Tài chính', /Sở Tài chính/],
+  ['sxd', 'Sở Xây dựng / Sở quản lý chuyên ngành / CQ chuyên môn về XD', /Sở Xây dựng|Sở quản lý|chuyên môn về (XD|xây dựng)|XD chuyên ngành/],
+  ['snnmt', 'Bộ/Sở Nông nghiệp và Môi trường', /NN&MT/],
+  ['qhkt', 'Sở QHKT / Viện Quy hoạch', /QHKT|Viện Quy hoạch/],
+  ['pkt', 'Phòng Kinh tế cấp xã', /Phòng Kinh tế/],
+  ['kbnn', 'Kho bạc Nhà nước', /KBNN/],
+  ['pccc', 'Công an (PCCC&CNCH)', /PCCC/],
+  ['hdtd', 'Hội đồng thẩm định / CQ chuyên môn quản lý ĐTC', /Hội đồng thẩm định|quản lý ĐTC/],
+  ['tcg', 'Tổ chuyên gia / Tổ thẩm định', /Tổ chuyên gia|Tổ thẩm định|Tổ thẩm tra/],
+  ['nt', 'Nhà thầu / Đơn vị tư vấn', /[Nn]hà thầu|tư vấn/],
+  ['gpmb', 'Tổ chức làm nhiệm vụ BT, HT, TĐC / UBMTTQ', /BT, HT|BT, GPMB|bồi thường|UBMTTQ|quỹ đất/],
+  ['ttg', 'Thủ tướng Chính phủ / Bộ', /Thủ tướng|Bộ Công an|Bộ Quốc phòng|Bộ NN/],
+  ['nqd', 'Người quyết định đầu tư / Người có thẩm quyền', /[Nn]gười (quyết định|có thẩm quyền|được giao)|[Cc]ấp có thẩm quyền/],
+  ['csd', 'Chủ sở hữu / Chủ sử dụng công trình', /[Cc]hủ s[ởử]/]
+];
+
+const GRP_LABEL = {QTQG:'Quan trọng quốc gia', A:'Nhóm A', B:'Nhóm B', C:'Nhóm C'};
+const CAP_LABEL = {DB_I:'Cấp đặc biệt, cấp I', II_III:'Cấp II, cấp III', KHAC:'Công trình còn lại'};
+const LCNT_LABEL = {R:'Chỉ định thầu rút gọn', T:'Chỉ định thầu thông thường', C:'Chào hàng cạnh tranh qua mạng', D:'Đấu thầu 1 giai đoạn 1 túi hồ sơ', E:'Đấu thầu 1 giai đoạn 2 túi hồ sơ', F:'Đấu thầu 2 giai đoạn 1 túi hồ sơ', G:'Đấu thầu 2 giai đoạn 2 túi hồ sơ'};
+const UNIT_TXT = {d:'ngày', wd:'ngày làm việc', m:'tháng'};
+const DEP_TXT = {FS:'Kết thúc → Bắt đầu', SS:'Bắt đầu cùng lúc (song song)', FF:'Kết thúc → Kết thúc'};
+
+/* =====================================================================
+   TRẠNG THÁI
+   ===================================================================== */
+const DAY = 86400000;
+const pad = n => String(n).padStart(2,'0');
+function todayDay(){ const d=new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/DAY; }
+function dayToISO(n){ const d=new Date(n*DAY); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); }
+function isoToDay(s){ const p=s.split('-').map(Number); return Date.UTC(p[0],p[1]-1,p[2])/DAY; }
+function fmt(n){ const d=new Date(n*DAY); return pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1)+'/'+d.getUTCFullYear(); }
+function dow(n){ return new Date(n*DAY).getUTCDay(); }
+
+const LS_KEY = 'gantt-dtc-v1';
+const DEFAULT_STATE = {tab:'A', start:dayToISO(todayDay()), grp:'B', cap:'II_III', comp:'xd', env:'DTM', lcnt:'D',
+  gpmb:true, cond:false, arrows:true, crit:true, zoom:'week', collapsed:{}, ov:{}, search:'', unitF:'', leftW:780};
+let STATE = Object.assign({}, DEFAULT_STATE);
+try { const s = JSON.parse(localStorage.getItem(LS_KEY)||'null'); if (s) STATE = Object.assign({}, DEFAULT_STATE, s, {search:''}); } catch(e){}
+let SAVE_OK = true;
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(STATE)); SAVE_OK = true; }
+  catch(e){ SAVE_OK = false; }
+  const el = document.getElementById('saveState');
+  if (el) { el.textContent = SAVE_OK ? '✓ Tự động lưu trên trình duyệt này' : '⚠ Trình duyệt chặn lưu (chế độ ẩn danh?) – hãy dùng Xuất dữ liệu/Chia sẻ link'; el.style.color = SAVE_OK ? '#059669' : '#b45309'; }
+}
+
+/* =====================================================================
+   ĐỒNG BỘ GIỮA CÁC THIẾT BỊ: link chia sẻ + tệp .json
+   ===================================================================== */
+const SHARE_KEYS = ['tab','start','grp','cap','comp','env','lcnt','gpmb','cond','arrows','crit','zoom','ov'];
+const APP_ID = 'gantt-dau-tu-cong';
+function sharedState(){ const o = {}; SHARE_KEYS.forEach(k => o[k] = STATE[k]); return o; }
+function sanitize(o){
+  if (!o || typeof o !== 'object') throw new Error('Dữ liệu không hợp lệ');
+  const out = {}, pick = (k, ok) => { if (o[k] !== undefined && ok(o[k])) out[k] = o[k]; };
+  pick('tab', v => v === 'A' || v === 'B');
+  pick('start', v => /^\d{4}-\d{2}-\d{2}$/.test(v));
+  pick('grp', v => ['QTQG','A','B','C'].includes(v));
+  pick('cap', v => ['DB_I','II_III','KHAC'].includes(v));
+  pick('comp', v => v === 'xd' || v === 'kxd');
+  pick('env', v => ['DTM','GPMT','DKMT'].includes(v));
+  pick('lcnt', v => ['R','T','C','D','E','F','G'].includes(v));
+  ['gpmb','cond','arrows','crit'].forEach(k => pick(k, v => typeof v === 'boolean'));
+  pick('zoom', v => ['day','week','month'].includes(v));
+  if (o.ov && typeof o.ov === 'object') {
+    out.ov = {};
+    for (const k in o.ov) if (/^[AB][0-9A-Z.]+$/.test(k) && typeof o.ov[k] === 'number' && o.ov[k] >= 0 && o.ov[k] < 100000) out.ov[k] = Math.round(o.ov[k]);
+  }
+  return out;
+}
+const b64u = bytes => { let s = ''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const unb64u = str => { str = str.replace(/-/g,'+').replace(/_/g,'/'); while (str.length % 4) str += '='; const bin = atob(str); return Uint8Array.from(bin, c => c.charCodeAt(0)); };
+async function encodeState(obj){
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (window.CompressionStream) {
+    try {
+      const buf = await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+      return 'z' + b64u(new Uint8Array(buf));
+    } catch(e){}
+  }
+  return 'j' + b64u(raw);
+}
+async function decodeState(code){
+  const kind = code[0], bytes = unb64u(code.slice(1));
+  let txt;
+  if (kind === 'z') {
+    if (!window.DecompressionStream) throw new Error('Trình duyệt quá cũ, không giải nén được link');
+    txt = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  } else if (kind === 'j') txt = new TextDecoder().decode(bytes);
+  else throw new Error('Link không đúng định dạng');
+  return JSON.parse(txt);
+}
+function baseUrl(){ return location.href.split('#')[0]; }
+async function buildShareUrl(){ return baseUrl() + '#s=' + await encodeState(sharedState()); }
+function applyLoaded(obj, msg){
+  const clean = sanitize(obj);
+  STATE = Object.assign({}, STATE, clean);
+  if (!clean.ov) STATE.ov = {};
+  STATE.collapsed = {}; STATE.search = ''; STATE.unitF = '';
+  PIN = null;
+  render();
+  $('#rp').scrollTop = 0; $('#rp').scrollLeft = Math.max(0, (CUR.P0 - T0)*PPD - 40);
+  toast(msg + ' (' + Object.keys(STATE.ov).length + ' thời lượng đã sửa)');
+}
+let toastTimer;
+function toast(msg, ms){
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2800);
+}
+async function copyText(txt){
+  try { await navigator.clipboard.writeText(txt); return true; }
+  catch(e){
+    const ta = document.getElementById('shareUrl'); ta.focus(); ta.select();
+    try { return document.execCommand('copy'); } catch(_) { return false; }
+  }
+}
+async function openShare(){
+  const url = await buildShareUrl();
+  $('#shareUrl').value = url;
+  const n = Object.keys(STATE.ov).length;
+  $('#shareNote').textContent = (location.protocol === 'file:' ? '⚠ Bạn đang mở tệp trên máy (file://) – link này chỉ dùng được trên máy này. Hãy xuất bản lên web để chia sẻ cho thiết bị khác. ' : '') +
+    'Độ dài link: ' + url.length + ' ký tự · ' + n + ' thời lượng đã sửa · ' + GRP_LABEL[STATE.grp] + ' · khởi tạo ' + fmt(isoToDay(STATE.start)) + '.';
+  $('#bNativeShare').style.display = navigator.share ? '' : 'none';
+  $('#shareModal').classList.add('show');
+  $('#shareUrl').select();
+}
+function exportJson(){
+  const data = {app:APP_ID, version:1, savedAt:new Date().toISOString(), note:'Tệp dữ liệu Biểu đồ Gantt dự án đầu tư công – dùng nút "Nhập dữ liệu (.json)" để nạp lại', state:sharedState()};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'gantt-dtc-' + (STATE.tab==='A'?'thong-thuong':'khan-cap') + '-' + STATE.grp + '-' + STATE.start + '.json';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('Đã tải tệp ' + a.download);
+}
+function importJsonFile(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const data = JSON.parse(rd.result);
+      const st = data && data.app === APP_ID ? data.state : data;
+      applyLoaded(st, 'Đã nạp dữ liệu từ tệp ' + file.name);
+    } catch(e){ toast('Không đọc được tệp: ' + e.message, 4000); }
+  };
+  rd.readAsText(file);
+}
+
+/* =====================================================================
+   CHUẨN BỊ ĐỒ THỊ
+   ===================================================================== */
+const NODE = {};      // id -> task
+const SUCC = {};      // id -> [{id,type,lag}]
+const ORDER = {};     // tab -> topo order
+const PROBLEMS = [];
+
+function parseDep(s){
+  const m = /^([A-Z0-9.]+)(?::(FS|SS|FF))?([+-]\d+)?$/.exec(s);
+  if (!m) { PROBLEMS.push('Không đọc được phụ thuộc "'+s+'"'); return null; }
+  return {id:m[1], type:m[2]||'FS', lag:m[3]?parseInt(m[3],10):0};
+}
+function parentGroup(id){ const m=/^([AB]\d\.\d)\./.exec(id); return m?m[1]:null; }
+
+function buildGraph(){
+  for (const tab of ['A','B']) {
+    for (const t of TASKS[tab]) {
+      if (NODE[t.id]) PROBLEMS.push('Trùng mã việc '+t.id);
+      t.tab = tab; t.grpId = parentGroup(t.id); t.phase = t.id.slice(0,2);
+      t.dp = (t.deps||[]).map(parseDep).filter(Boolean);
+      NODE[t.id] = t; SUCC[t.id] = [];
+    }
+  }
+  for (const tab of ['A','B']) {
+    for (const t of TASKS[tab]) {
+      for (const d of t.dp) {
+        if (!NODE[d.id]) { PROBLEMS.push(t.id+': tiền nhiệm '+d.id+' không tồn tại'); continue; }
+        SUCC[d.id].push({id:t.id, type:d.type, lag:d.lag});
+      }
+      const un = untilOf(t);
+      for (const u of un) { if (!NODE[u]) PROBLEMS.push(t.id+': việc tham chiếu '+u+' không tồn tại'); else SUCC[u].push({id:t.id, type:'UNTIL', lag:0}); }
+    }
+    // Sắp xếp topo (Kahn) – phát hiện vòng lặp phụ thuộc
+    const list = TASKS[tab], indeg = {}, q = [], order = [];
+    list.forEach(t => indeg[t.id] = 0);
+    list.forEach(t => (SUCC[t.id]||[]).forEach(s => { if (indeg[s.id] !== undefined) indeg[s.id]++; }));
+    list.forEach(t => { if (indeg[t.id] === 0) q.push(t.id); });
+    while (q.length) { const id = q.shift(); order.push(id); SUCC[id].forEach(s => { if (--indeg[s.id] === 0) q.push(s.id); }); }
+    if (order.length !== list.length) {
+      const bad = list.filter(t => indeg[t.id] > 0).map(t => t.id);
+      PROBLEMS.push('Phát hiện vòng lặp phụ thuộc (circular dependency) tại: '+bad.join(', ')+' – các việc này bị loại khỏi tính lịch.');
+    }
+    ORDER[tab] = order;
+  }
+}
+function untilOf(t){ const a=fieldRaw(t,'dur'); return (a && a.until) ? a.until : []; }
+
+/* trường dữ liệu có thể thay đổi theo cấu phần (alt) */
+function fieldRaw(t, k){ const a = t.alt && t.alt[STATE.comp]; return (a && a[k] !== undefined) ? a[k] : t[k]; }
+function F(t, k){ return fieldRaw(t,k); }
+
+function applicable(t){
+  if (t.comp !== 'all' && t.comp !== STATE.comp) return false;
+  if (t.g && !t.g.includes(STATE.grp)) return false;
+  if (t.env && t.env !== STATE.env) return false;
+  if (t.lc && t.lc !== STATE.lcnt) return false;
+  if (t.gp && !STATE.gpmb) return false;
+  if (t.cond && !STATE.cond) return false;
+  return true;
+}
+function parseD(s){
+  const m = /^(~?)(\d+(?:\.\d+)?)(wd|d|m)$/.exec(String(s));
+  if (!m) return {n:0,u:'d',est:false};
+  return {est:!!m[1], n:parseFloat(m[2]), u:m[3]};
+}
+function resolveDur(t){
+  let spec = fieldRaw(t,'dur');
+  if (spec && spec.until) return {until:spec.until};
+  const ov = STATE.ov[t.id];
+  let base;
+  if (spec && typeof spec === 'object') spec = spec.cap ? spec.cap[STATE.cap] : spec[STATE.grp];
+  base = parseD(spec);
+  if (ov !== undefined && ov !== null) return {n:ov, u:base.u, est:false, ov:true, base:base};
+  return base;
+}
+function addLen(start, d){
+  if (!d.n) return start;
+  if (d.u === 'd') return start + Math.round(d.n);
+  if (d.u === 'wd') { let x = start, c = 0; const n = Math.round(d.n); while (c < n) { const w = dow(x); if (w !== 0 && w !== 6) c++; x++; } return x; }
+  if (d.u === 'm') {
+    const dt = new Date(start*DAY), y = dt.getUTCFullYear(), m = dt.getUTCMonth() + Math.round(d.n), dd = dt.getUTCDate();
+    const last = new Date(Date.UTC(y, m+1, 0)).getUTCDate();
+    return Date.UTC(y, m, Math.min(dd, last))/DAY;
+  }
+  return start;
+}
+function durText(d){ if (d.until) return 'theo việc '+d.until.join(', '); return (d.n===0?'0 (mốc)':(+d.n).toString().replace('.',','))+' '+UNIT_TXT[d.u]; }
+
+/* =====================================================================
+   BỘ MÁY TÍNH LỊCH (thuận + ngược, đường găng)
+   ===================================================================== */
+let S = {};  // kết quả lịch
+function schedule(tab){
+  const P0 = isoToDay(STATE.start);
+  const R = {};
+  for (const id of ORDER[tab]) {
+    const t = NODE[id], app = applicable(t), d = resolveDur(t);
+    let es = P0;
+    for (const dp of t.dp) {
+      const p = R[dp.id]; if (!p) continue;
+      if (dp.type === 'FS') es = Math.max(es, p.ef + dp.lag);
+      else if (dp.type === 'SS') es = Math.max(es, p.es + dp.lag);
+    }
+    let ef;
+    if (!app) {
+      ef = es;
+      for (const dp of t.dp) if (dp.type === 'FF' && R[dp.id]) { es = Math.max(es, R[dp.id].ef + dp.lag); ef = es; }
+    } else if (d.until) {
+      ef = es + 1;
+      for (const u of d.until) if (R[u]) ef = Math.max(ef, R[u].ef);
+    } else {
+      ef = addLen(es, d);
+      for (const dp of t.dp) {
+        if (dp.type !== 'FF' || !R[dp.id]) continue;
+        const need = R[dp.id].ef + dp.lag;
+        if (ef < need) { es += need - ef; ef = addLen(es, d); }
+        else if (ef > need && !t.dp.some(x => x.type !== 'FF')) { /* việc chỉ có quan hệ FF: căn kết thúc trùng */ es -= (ef - need); ef = addLen(es, d); }
+      }
+    }
+    R[id] = {es, ef, app, d, len: ef - es};
+  }
+  // Pha ngược – tính thời gian dự trữ và đường găng
+  let PE = P0;
+  for (const id of ORDER[tab]) if (R[id].app) PE = Math.max(PE, R[id].ef);
+  for (const id of ORDER[tab]) { R[id].lf = PE; }
+  for (let i = ORDER[tab].length - 1; i >= 0; i--) {
+    const id = ORDER[tab][i], r = R[id];
+    for (const s of SUCC[id]) {
+      const q = R[s.id]; if (!q) continue;
+      if (s.type === 'FS') r.lf = Math.min(r.lf, q.ls - s.lag);
+      else if (s.type === 'SS') r.lf = Math.min(r.lf, q.ls - s.lag + r.len);
+      else if (s.type === 'FF' || s.type === 'UNTIL') r.lf = Math.min(r.lf, q.lf - s.lag);
+    }
+    r.ls = r.lf - r.len;
+    r.float = r.ls - r.es;
+    r.crit = r.app && r.float <= 0;
+  }
+  return {R, P0, PE};
+}
+
+/* Quan hệ hiệu lực (đi xuyên qua các việc không áp dụng) để vẽ mũi tên/làm nổi bật */
+function effPreds(id, R, seen){
+  const out = [], t = NODE[id];
+  seen = seen || {};
+  const add = (pid, type) => {
+    if (seen[pid+'|'+type]) return; seen[pid+'|'+type] = 1;
+    if (R[pid] && R[pid].app) out.push({id:pid, type});
+    else if (NODE[pid]) {
+      for (const dp of NODE[pid].dp) add(dp.id, dp.type);
+    }
+  };
+  for (const dp of t.dp) add(dp.id, dp.type);
+  const d = R[id] && R[id].d;
+  if (d && d.until) for (const u of d.until) add(u, 'UNTIL');
+  return out;
+}
+
+/* =====================================================================
+   GIAO DIỆN
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COARSE = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+const ROWH = COARSE ? 36 : 30, BOFF = (ROWH - 16) / 2;
+document.documentElement.style.setProperty('--row', ROWH+'px');
+let CUR = null;       // kết quả lịch hiện tại
+let ROWS = [];        // dòng đang hiển thị
+let ROWIDX = {};      // id -> index dòng
+let EFF = {};         // id -> effPreds
+let EFFS = {};        // id -> eff succs
+let PIN = null;       // việc đang chọn
+let T0 = 0, PPD = 7;
+
+function phaseColor(pid){ const p = PHASES[pid[0]].find(x => x.id === pid); return p ? p.color : '#64748b'; }
+function matchSearch(t){
+  const q = STATE.search.trim().toLowerCase();
+  if (q) {
+    const hay = [t.id, F(t,'n'), (F(t,'docs')||[]).join(' '), (F(t,'leg')||[]).join(' '), F(t,'u'), t.ap].join(' ').toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  if (STATE.unitF) {
+    const f = UNIT_FILTERS.find(x => x[0] === STATE.unitF);
+    if (f && f[2] && !f[2].test((F(t,'u')||'')+' '+(t.ap||''))) return false;
+  }
+  return true;
+}
+function filtering(){ return !!(STATE.search.trim() || STATE.unitF); }
+
+function buildRows(){
+  const tab = STATE.tab, R = CUR.R, rows = [];
+  for (const ph of PHASES[tab]) {
+    const gs = GROUPS[tab].filter(g => g.id.startsWith(ph.id+'.'));
+    const phTasks = TASKS[tab].filter(t => t.phase === ph.id && R[t.id] && R[t.id].app);
+    if (!phTasks.length) continue;
+    const phVis = phTasks.filter(matchSearch);
+    if (filtering() && !phVis.length) continue;
+    rows.push({kind:'phase', id:ph.id, n:ph.n, es:Math.min(...phTasks.map(t=>R[t.id].es)), ef:Math.max(...phTasks.map(t=>R[t.id].ef)), color:ph.color, count:phTasks.length});
+    if (STATE.collapsed[ph.id] && !filtering()) continue;
+    for (const g of gs) {
+      const gt = phTasks.filter(t => t.grpId === g.id);
+      if (!gt.length) continue;
+      const gv = gt.filter(matchSearch);
+      if (filtering() && !gv.length) continue;
+      rows.push({kind:'group', id:g.id, n:g.n, es:Math.min(...gt.map(t=>R[t.id].es)), ef:Math.max(...gt.map(t=>R[t.id].ef)), color:ph.color, count:gt.length});
+      if (STATE.collapsed[g.id] && !filtering()) continue;
+      for (const t of gv) rows.push({kind:'task', id:t.id, t, color:ph.color});
+    }
+  }
+  ROWS = rows; ROWIDX = {};
+  rows.forEach((r,i) => ROWIDX[r.id] = i);
+}
+
+function shortName(n){ n = String(n).replace(/^\[[^\]]+\]\s*/,''); return n.length > 60 ? n.slice(0,58)+'…' : n; }
+function endDisp(r){ return r.len > 0 ? r.ef - 1 : r.ef; }
+
+function renderLeft(){
+  const R = CUR.R, h = [];
+  for (const row of ROWS) {
+    if (row.kind !== 'task') {
+      const col = STATE.collapsed[row.id] && !filtering();
+      const len = row.ef - row.es;
+      h.push('<div class="lrow '+row.kind+'" data-id="'+row.id+'">'+
+        '<div class="c c-id '+(row.kind==='group'?'ind1':'')+'"><span class="caret" data-toggle="'+row.id+'">'+(col?'▶':'▼')+'</span><span class="pdot" style="background:'+row.color+'"></span>'+row.id+'</div>'+
+        '<div class="c c-name" title="'+esc(row.n)+'"><span class="t">'+esc(row.n)+'</span></div>'+
+        '<div class="c c-doc" style="color:#6b7280">'+row.count+' công việc</div>'+
+        '<div class="c c-dur">'+len+' ngày</div>'+
+        '<div class="c c-st">'+fmt(row.es)+'</div><div class="c c-en">'+fmt(len>0?row.ef-1:row.ef)+'</div><div class="c c-dep"></div></div>');
+      continue;
+    }
+    const t = row.t, r = R[t.id], d = r.d;
+    let dur;
+    if (d.until) dur = '<span style="color:#6b7280;font-size:11.5px" title="Kéo dài đến khi '+d.until.join(', ')+' kết thúc">↦ đến hết '+d.until.join(', ')+'</span>';
+    else dur = '<input class="durIn'+(d.ov?' ov':'')+'" type="number" min="0" step="1" value="'+d.n+'" data-dur="'+t.id+'" title="Sửa thời lượng – lịch tự động tính lại">'+
+      '<span class="unit">'+(d.u==='wd'?'ng.l/v':UNIT_TXT[d.u])+'</span>'+(d.est?'<span class="est" title="Ước tính – PDF không quy định số ngày cứng">ƯT</span>':'')+
+      (d.ov?'<span class="rst" data-reset="'+t.id+'" title="Khôi phục thời lượng pháp định">↺</span>':'');
+    const deps = t.dp.map(dp => {
+      const ok = R[dp.id] && R[dp.id].app;
+      return '<span class="badge'+(ok?'':' na')+'" data-go="'+dp.id+'" title="'+esc(NODE[dp.id]?F(NODE[dp.id],'n'):dp.id)+' – '+DEP_TXT[dp.type]+(dp.lag?(' '+(dp.lag>0?'+':'')+dp.lag+' ngày'):'')+(ok?'':' (không áp dụng trong cấu hình hiện tại – lịch đi xuyên qua)')+'">'+dp.id+(dp.type!=='FS'?'<sup>'+dp.type+'</sup>':'')+(dp.lag?'<sup>'+(dp.lag>0?'+':'')+dp.lag+'</sup>':'')+'</span>';
+    }).join('');
+    const docs = F(t,'docs')||[];
+    h.push('<div class="lrow task" data-id="'+t.id+'">'+
+      '<div class="c c-id ind2">'+t.id+'</div>'+
+      '<div class="c c-name" title="'+esc(F(t,'n'))+'"><span class="t">'+esc(F(t,'n'))+'</span>'+(t.cond?'<span class="tag-cond">nếu có</span>':'')+(STATE.crit&&r.crit?'<span class="tag-crit">găng</span>':'')+'</div>'+
+      '<div class="c c-doc" title="'+esc(docs.join('; '))+'">'+esc(docs[0]||'')+(docs.length>1?' <span style="color:#9ca3af">+'+(docs.length-1)+'</span>':'')+'</div>'+
+      '<div class="c c-dur">'+dur+'</div>'+
+      '<div class="c c-st">'+fmt(r.es)+'</div><div class="c c-en">'+fmt(endDisp(r))+'</div>'+
+      '<div class="c c-dep" title="Tiền nhiệm">'+deps+'</div></div>');
+  }
+  $('#lbody').innerHTML = h.join('');
+}
+
+function segs(a, b, keyFn){
+  const out = []; let cur = null;
+  for (let d = a; d < b; d++) {
+    const k = keyFn(d);
+    if (!cur || cur.k !== k) { cur = {k, s:d, e:d+1}; out.push(cur); } else cur.e = d+1;
+  }
+  return out;
+}
+const ymKey = d => { const x = new Date(d*DAY); return x.getUTCFullYear()*12 + x.getUTCMonth(); };
+const yKey = d => new Date(d*DAY).getUTCFullYear();
+const wKey = d => Math.floor((d+3)/7);
+
+function renderRight(){
+  const R = CUR.R;
+  PPD = {day:26, week:7, month:2.2}[STATE.zoom];
+  let a = CUR.P0, b = CUR.PE;
+  T0 = a - (STATE.zoom==='day'?3:STATE.zoom==='week'?7:20);
+  const T1 = b + (STATE.zoom==='day'?14:STATE.zoom==='week'?42:120);
+  const W = Math.ceil((T1 - T0) * PPD), H = ROWS.length * ROWH;
+  const X = d => (d - T0) * PPD;
+  // header
+  let top, bot;
+  if (STATE.zoom === 'month') {
+    top = segs(T0, T1, yKey).map(s => ({s:s.s, e:s.e, l:'Năm '+s.k}));
+    bot = segs(T0, T1, ymKey).map(s => ({s:s.s, e:s.e, l:'T'+((s.k%12)+1)}));
+  } else {
+    top = segs(T0, T1, ymKey).map(s => ({s:s.s, e:s.e, l:'Tháng '+((s.k%12)+1)+'/'+Math.floor(s.k/12)}));
+    if (STATE.zoom === 'day') bot = segs(T0, T1, d=>d).map(s => ({s:s.s, e:s.e, l:new Date(s.s*DAY).getUTCDate(), we:[0,6].includes(dow(s.s))}));
+    else bot = segs(T0, T1, wKey).map(s => ({s:s.s, e:s.e, l:fmt(s.s).slice(0,5)}));
+  }
+  const cell = c => '<div class="hcell'+(c.we?' we':'')+'" style="left:'+X(c.s)+'px;width:'+((c.e-c.s)*PPD)+'px" title="'+esc(c.l)+'">'+c.l+'</div>';
+  $('#rhead').style.width = W+'px';
+  $('#rhead').innerHTML = '<div class="hrow">'+top.map(cell).join('')+'</div><div class="hrow">'+bot.map(cell).join('')+'</div>';
+  // grid
+  const g = [];
+  if (STATE.zoom === 'day') for (const c of bot) if (c.we) g.push('<rect x="'+X(c.s)+'" y="0" width="'+PPD+'" height="'+H+'" fill="#f8fafc"/>');
+  for (const c of bot) g.push('<line x1="'+X(c.s)+'" y1="0" x2="'+X(c.s)+'" y2="'+H+'" stroke="#eef0f3"/>');
+  for (const c of top) g.push('<line x1="'+X(c.s)+'" y1="0" x2="'+X(c.s)+'" y2="'+H+'" stroke="#d7dbe0"/>');
+  // rows & bars
+  const rb = [], bars = [];
+  ROWS.forEach((row, i) => {
+    const y = i * ROWH;
+    rb.push('<div class="grow '+row.kind+'" data-id="'+row.id+'" style="top:'+y+'px;width:'+W+'px"></div>');
+    if (row.kind !== 'task') {
+      bars.push('<div class="bar sum" data-sum="'+row.id+'" style="left:'+X(row.es)+'px;width:'+Math.max(2,(row.ef-row.es)*PPD)+'px;top:'+(y+BOFF+4)+'px;background:'+row.color+';border-color:'+row.color+'"></div>');
+      if (STATE.leftHidden) bars.push('<div class="blabel" style="left:'+(X(row.ef)+6)+'px;top:'+(y+BOFF)+'px;font-weight:'+(row.kind==='phase'?700:600)+'">'+row.id+' · '+esc(shortName(row.n))+'</div>');
+      return;
+    }
+    const t = row.t, r = R[t.id], crit = STATE.crit && r.crit;
+    const est = r.d.est ? ' est' : '';
+    const cls = 'bar'+est+(t.cond?' cond':'')+(crit?' crit':'');
+    const tip = t.id+' – '+F(t,'n')+'\n'+fmt(r.es)+' → '+fmt(endDisp(r))+' ('+durText(r.d)+(r.d.est?', ước tính':'')+')'+(r.app&&STATE.crit?('\nDự trữ: '+Math.max(0,r.float)+' ngày'):'');
+    if (r.len === 0) {
+      bars.push('<div class="'+cls+' ms" data-id="'+t.id+'" style="left:'+(X(r.es)-7)+'px;top:'+(y+BOFF+1)+'px;background:'+(crit?'#dc2626':row.color)+'" title="'+esc(tip)+'"></div>');
+      bars.push('<div class="blabel'+(crit?' crit':'')+'" data-lid="'+t.id+'" style="left:'+(X(r.es)+10)+'px;top:'+(y+BOFF)+'px">◆ '+t.id+' · mốc '+fmt(r.es)+'</div>');
+    } else {
+      bars.push('<div class="'+cls+'" data-id="'+t.id+'" style="left:'+X(r.es)+'px;width:'+Math.max(3,r.len*PPD)+'px;top:'+(y+BOFF)+'px;background-color:'+(crit?'#ef4444':row.color)+'" title="'+esc(tip)+'"></div>');
+      bars.push('<div class="blabel'+(crit?' crit':'')+'" data-lid="'+t.id+'" style="left:'+(X(r.ef)+5)+'px;top:'+(y+BOFF)+'px">'+t.id+' · '+durText(r.d)+(r.d.est?' (ước tính)':'')+(STATE.leftHidden?' · '+esc(shortName(F(t,'n'))):'')+'</div>');
+    }
+  });
+  // arrows
+  const ar = [];
+  EFF = {}; EFFS = {};
+  for (const row of ROWS) if (row.kind === 'task') { EFF[row.id] = []; EFFS[row.id] = EFFS[row.id] || []; }
+  for (const t of TASKS[STATE.tab]) {
+    if (!R[t.id] || !R[t.id].app) continue;
+    const ps = effPreds(t.id, R);
+    EFF[t.id] = ps;
+    for (const p of ps) { (EFFS[p.id] = EFFS[p.id] || []).push({id:t.id, type:p.type}); }
+  }
+  if (STATE.arrows) {
+    for (const row of ROWS) {
+      if (row.kind !== 'task') continue;
+      const to = row.id, r2 = R[to], i2 = ROWIDX[to];
+      for (const p of (EFF[to]||[])) {
+        const i1 = ROWIDX[p.id]; if (i1 === undefined) continue;
+        const r1 = R[p.id], y1 = i1*ROWH + ROWH/2, y2 = i2*ROWH + ROWH/2;
+        let x1, x2, path, cls = 'arr';
+        const crit = STATE.crit && r1.crit && r2.crit;
+        if (p.type === 'SS') {
+          x1 = X(r1.es); x2 = X(r2.es); cls += ' ss';
+          const xm = Math.min(x1, x2) - 8;
+          path = 'M'+x1+','+y1+' H'+xm+' V'+y2+' H'+(x2-1);
+        } else if (p.type === 'FF' || p.type === 'UNTIL') {
+          x1 = X(r1.ef); x2 = X(r2.ef); cls += ' ff';
+          const xm = Math.max(x1, x2) + 8;
+          path = 'M'+x1+','+y1+' H'+xm+' V'+y2+' H'+(x2+1);
+        } else {
+          x1 = X(r1.ef); x2 = X(r2.es) - (r2.len===0?7:0);
+          if (x2 >= x1 + 10) { const xm = x1 + 5; path = 'M'+x1+','+y1+' H'+xm+' V'+y2+' H'+(x2-1); }
+          else { const ym = y2 + (y2 > y1 ? -ROWH/2 : ROWH/2); path = 'M'+x1+','+y1+' h6 V'+ym+' H'+(x2-8)+' V'+y2+' H'+(x2-1); }
+        }
+        if (crit) cls += ' crit';
+        ar.push('<path class="'+cls+'" data-from="'+p.id+'" data-to="'+to+'" d="'+path+'" marker-end="url(#'+(crit?'ahc':'ah')+')"/>');
+      }
+    }
+  }
+  // today
+  const td = todayDay();
+  let today = '';
+  if (td >= T0 && td <= T1) today = '<line class="todayline" x1="'+X(td)+'" y1="0" x2="'+X(td)+'" y2="'+H+'"/><text class="todaylbl" x="'+(X(td)+4)+'" y="12">Hôm nay '+fmt(td)+'</text>';
+  $('#gbody').style.width = W+'px'; $('#gbody').style.height = H+'px';
+  $('#gbody').innerHTML =
+    '<svg class="grid" width="'+W+'" height="'+H+'">'+g.join('')+'</svg>'+ rb.join('') + bars.join('') +
+    '<svg class="ov" width="'+W+'" height="'+H+'"><defs>'+
+      '<marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#94a3b8"/></marker>'+
+      '<marker id="ahc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#dc2626"/></marker>'+
+      '<marker id="ahp" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#f97316"/></marker>'+
+      '<marker id="ahn" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2563eb"/></marker>'+
+    '</defs>'+ar.join('')+today+'</svg>';
+}
+
+function renderLegend(){
+  const R = CUR.R, tasks = TASKS[STATE.tab].filter(t => R[t.id] && R[t.id].app);
+  const nCrit = tasks.filter(t => R[t.id].crit && R[t.id].len > 0).length;
+  const days = CUR.PE - CUR.P0;
+  const ph = PHASES[STATE.tab].map(p => '<span><i style="background:'+p.color+'"></i>'+esc(p.n.split(':')[0].replace('Giai đoạn ','GĐ '))+'</span>').join('');
+  $('#legend').innerHTML = ph +
+    '<span><i style="background:#ef4444;box-shadow:0 0 0 2px #dc2626"></i>Đường găng</span>'+
+    '<span><i style="background:var(--pred)"></i>Tiền nhiệm</span><span><i style="background:var(--succ)"></i>Kế nhiệm</span>'+
+    '<span><i style="background:#64748b;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,transparent 3px 6px)"></i>Ước tính</span>'+
+    '<span><i style="background:#64748b;outline:2px dashed #333;outline-offset:-1px"></i>Nếu có/phát sinh</span>'+
+    '<span>── FS &nbsp;- - SS &nbsp;··· FF</span>'+
+    '<span class="stats"><b>'+GRP_LABEL[STATE.grp]+'</b> · '+(STATE.comp==='xd'?'Có cấu phần XD':'Không có cấu phần XD')+
+    ' · '+tasks.length+' công việc · Tổng thời gian: <b>'+fmt(CUR.P0)+' → '+fmt(Math.max(CUR.P0, CUR.PE-1))+'</b> ('+days+' ngày ≈ '+(days/30.44).toFixed(1).replace('.',',')+' tháng)'+(STATE.crit?' · '+nCrit+' việc găng':'')+'</span>';
+}
+
+function syncToolbar(){
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === STATE.tab));
+  $('#fStart').value = STATE.start; $('#fGrp').value = STATE.grp; $('#fCap').value = STATE.cap; $('#fComp').value = STATE.comp;
+  $('#fEnv').value = STATE.env; $('#fLcnt').value = STATE.lcnt; $('#fGpmb').checked = STATE.gpmb; $('#fCond').checked = STATE.cond;
+  $('#fSearch').value = STATE.search; $('#fUnit').value = STATE.unitF;
+  $('#bArrows').classList.toggle('on', STATE.arrows); $('#bCrit').classList.toggle('on', STATE.crit);
+  document.querySelectorAll('[data-zoom]').forEach(b => b.classList.toggle('on', b.dataset.zoom === STATE.zoom));
+  document.querySelectorAll('.onlyA').forEach(el => el.style.display = STATE.tab === 'A' ? '' : 'none');
+  if (window.innerWidth > 760) $('#lp').style.width = Math.min(STATE.leftW, window.innerWidth <= 1024 ? Math.round(window.innerWidth*0.55) : window.innerWidth - 240)+'px'; else $('#lp').style.width = '';
+  $('#lp').classList.toggle('hidden', !!STATE.leftHidden);
+  $('#bLeft').classList.toggle('on', !STATE.leftHidden);
+}
+
+function render(){
+  save();
+  CUR = schedule(STATE.tab);
+  buildRows();
+  syncToolbar();
+  renderLeft();
+  renderRight();
+  renderLegend();
+  if (PIN && !(CUR.R[PIN] && CUR.R[PIN].app)) closeDrawer();
+  applyHighlight(PIN);
+  if (PIN && $('#drawer').classList.contains('open')) openDrawer(PIN, true);
+}
+
+/* ---------- Làm nổi bật chuỗi tiền nhiệm / kế nhiệm ---------- */
+function chain(id){
+  const pred = new Set(), succ = new Set();
+  const up = x => (EFF[x]||[]).forEach(p => { if (!pred.has(p.id)) { pred.add(p.id); up(p.id); } });
+  const dn = x => (EFFS[x]||[]).forEach(s => { if (!succ.has(s.id)) { succ.add(s.id); dn(s.id); } });
+  up(id); dn(id);
+  return {pred, succ};
+}
+let HI = null;
+function applyHighlight(id){
+  HI = id;
+  const lp = $('#lp'), rp = $('#rp');
+  document.querySelectorAll('.hp,.hn,.hs').forEach(e => e.classList.remove('hp','hn','hs'));
+  document.querySelectorAll('.lrow.sel,.grow.sel').forEach(e => e.classList.remove('sel'));
+  document.querySelectorAll('path.arr[data-hm]').forEach(p => { p.setAttribute('marker-end', p.dataset.hm); p.removeAttribute('data-hm'); });
+  if (!id || !CUR.R[id] || !CUR.R[id].app) { lp.classList.remove('hmode'); rp.classList.remove('hmode'); return; }
+  const {pred, succ} = chain(id);
+  lp.classList.add('hmode'); rp.classList.add('hmode');
+  const mark = (x, c) => document.querySelectorAll('[data-id="'+x+'"],[data-lid="'+x+'"]').forEach(e => { if (e.classList.contains('bar')||e.classList.contains('lrow')||e.classList.contains('blabel')) e.classList.add(c); });
+  pred.forEach(x => mark(x, 'hp')); succ.forEach(x => mark(x, 'hn')); mark(id, 'hs');
+  document.querySelectorAll('.lrow[data-id="'+id+'"],.grow[data-id="'+id+'"]').forEach(e => e.classList.add('sel'));
+  document.querySelectorAll('path.arr').forEach(p => {
+    const f = p.dataset.from, t = p.dataset.to;
+    let c = null;
+    if ((pred.has(f) || f === id) && (pred.has(t) || t === id)) c = 'hp';
+    else if ((succ.has(t) || t === id) && (succ.has(f) || f === id)) c = 'hn';
+    if (c) { p.classList.add(c); p.dataset.hm = p.getAttribute('marker-end'); p.setAttribute('marker-end', c==='hp'?'url(#ahp)':'url(#ahn)'); }
+  });
+}
+
+/* ---------- Drawer chi tiết ---------- */
+function openDrawer(id, keepScroll){
+  const t = NODE[id], r = CUR.R[id]; if (!t || !r) return;
+  PIN = id;
+  const ph = PHASES[t.tab].find(p => p.id === t.phase), gr = GROUPS[t.tab].find(g => g.id === t.grpId);
+  const d = r.d;
+  const preds = t.dp.map(dp => {
+    const ok = CUR.R[dp.id] && CUR.R[dp.id].app;
+    return '<li><span class="lnk" data-go="'+dp.id+'">'+dp.id+'</span> – '+esc(F(NODE[dp.id],'n'))+
+      '<div class="dt">'+DEP_TXT[dp.type]+(dp.lag?(' '+(dp.lag>0?'+':'')+dp.lag+' ngày'):'')+(ok?' · kết thúc '+fmt(endDisp(CUR.R[dp.id])):' · <i>không áp dụng trong cấu hình hiện tại</i>')+'</div></li>';
+  });
+  if (d.until) d.until.forEach(u => preds.push('<li><span class="lnk" data-go="'+u+'">'+u+'</span> – '+esc(F(NODE[u],'n'))+'<div class="dt">Kéo dài đến khi việc này kết thúc</div></li>'));
+  const succs = (SUCC[id]||[]).map(s => {
+    const ok = CUR.R[s.id] && CUR.R[s.id].app;
+    return '<li><span class="lnk" data-go="'+s.id+'">'+s.id+'</span> – '+esc(F(NODE[s.id],'n'))+
+      '<div class="dt">'+(s.type==='UNTIL'?'Kéo dài đến khi việc này kết thúc':DEP_TXT[s.type])+(ok?' · bắt đầu '+fmt(CUR.R[s.id].es):' · <i>không áp dụng trong cấu hình hiện tại</i>')+'</div></li>';
+  });
+  const docs = F(t,'docs')||[], leg = F(t,'leg')||[];
+  let durInfo = durText(d);
+  if (d.est) durInfo += ' <span class="est">ước tính</span>';
+  if (d.ov) durInfo += ' <span class="est" style="background:#fed7aa">đã sửa – pháp định/mặc định: '+durText(d.base)+'</span>';
+  const spec = fieldRaw(t,'dur');
+  let specInfo = '';
+  if (spec && typeof spec === 'object' && !spec.until) {
+    if (spec.cap) specInfo = Object.keys(spec.cap).map(k => CAP_LABEL[k]+': '+durText(parseD(spec.cap[k]))+(parseD(spec.cap[k]).est?' (ƯT)':'')).join('<br>');
+    else specInfo = Object.keys(spec).map(k => GRP_LABEL[k]+': '+durText(parseD(spec[k]))+(parseD(spec[k]).est?' (ƯT)':'')).join('<br>');
+  }
+  $('#dTitle').innerHTML = '<span class="idpill" style="background:'+ph.color+'">'+t.id+'</span><h2 style="margin-top:6px">'+esc(F(t,'n'))+'</h2>';
+  $('#dBody').innerHTML =
+    '<div class="kv">'+
+      '<div>Giai đoạn</div><div>'+esc(ph.n)+'</div>'+
+      '<div>Nhóm công việc</div><div>'+esc(gr?gr.id+' – '+gr.n:'')+'</div>'+
+      '<div>Bắt đầu</div><div><b>'+fmt(r.es)+'</b></div>'+
+      '<div>Kết thúc</div><div><b>'+fmt(endDisp(r))+'</b></div>'+
+      '<div>Thời lượng</div><div>'+durInfo+'</div>'+
+      (specInfo?'<div>Thời hạn theo phân loại</div><div>'+specInfo+'</div>':'')+
+      '<div>Đường găng</div><div>'+(r.crit?'<b style="color:#dc2626">Thuộc đường găng</b> (dự trữ 0 ngày)':'Dự trữ '+Math.max(0,r.float)+' ngày')+'</div>'+
+      '<div>Đơn vị chủ trì</div><div>'+esc(F(t,'u'))+'</div>'+
+      '<div>Cơ quan phê duyệt</div><div>'+esc(t.ap||'—')+'</div>'+
+      '<div>Áp dụng</div><div>'+(t.comp==='all'?'Mọi dự án':t.comp==='xd'?'Dự án có cấu phần XD':'Dự án không có cấu phần XD')+(t.g?' · '+t.g.map(x=>GRP_LABEL[x]).join(', '):'')+(t.cond?' · bước “nếu có/phát sinh”':'')+(t.lc?' · '+LCNT_LABEL[t.lc]:'')+'</div>'+
+    '</div>'+
+    '<h3>Văn bản / hồ sơ cần lập và ban hành</h3><ul>'+docs.map(x => '<li>'+esc(x)+'</li>').join('')+'</ul>'+
+    '<h3>Căn cứ pháp lý</h3><ul>'+leg.map(x => '<li>'+esc(x)+'</li>').join('')+'</ul>'+
+    (F(t,'note')?'<div class="note">'+esc(F(t,'note'))+'</div>':'')+
+    '<h3>Tiền nhiệm – phải xong trước ('+preds.length+')</h3>'+(preds.length?'<ul class="dlist">'+preds.join('')+'</ul>':'<div style="color:#6b7280">Không có – bắt đầu từ ngày khởi tạo dự án.</div>')+
+    '<h3>Kế nhiệm – đang chờ việc này ('+succs.length+')</h3>'+(succs.length?'<ul class="dlist">'+succs.join('')+'</ul>':'<div style="color:#6b7280">Không có.</div>');
+  if (!keepScroll) $('#dBody').scrollTop = 0;
+  $('#drawer').classList.add('open');
+  applyHighlight(id);
+}
+function closeDrawer(){ $('#drawer').classList.remove('open'); PIN = null; applyHighlight(null); }
+
+function goTo(id){
+  const t = NODE[id]; if (!t) return;
+  if (t.tab !== STATE.tab) { STATE.tab = t.tab; }
+  delete STATE.collapsed[t.phase]; delete STATE.collapsed[t.grpId];
+  if (!matchSearch(t)) { STATE.search = ''; STATE.unitF = ''; }
+  render();
+  if (!CUR.R[id] || !CUR.R[id].app) { alert('Việc '+id+' không áp dụng trong cấu hình bộ lọc hiện tại.'); return; }
+  const i = ROWIDX[id];
+  if (i !== undefined) { $('#rp').scrollTop = Math.max(0, i*ROWH - 150); $('#rp').scrollLeft = Math.max(0, (CUR.R[id].es - T0)*PPD - 200); }
+  openDrawer(id);
+}
+
+/* ---------- Xuất CSV / In ---------- */
+function exportRows(){
+  // Toàn bộ việc áp dụng (bỏ qua thu gọn), theo bộ lọc tìm kiếm/đơn vị
+  const R = CUR.R, out = [];
+  for (const ph of PHASES[STATE.tab]) {
+    const pt = TASKS[STATE.tab].filter(t => t.phase === ph.id && R[t.id].app);
+    if (!pt.length) continue;
+    out.push({kind:'phase', id:ph.id, n:ph.n, es:Math.min(...pt.map(t=>R[t.id].es)), ef:Math.max(...pt.map(t=>R[t.id].ef)), color:ph.color});
+    for (const g of GROUPS[STATE.tab].filter(g => g.id.startsWith(ph.id+'.'))) {
+      const gt = pt.filter(t => t.grpId === g.id); if (!gt.length) continue;
+      out.push({kind:'group', id:g.id, n:g.n, es:Math.min(...gt.map(t=>R[t.id].es)), ef:Math.max(...gt.map(t=>R[t.id].ef)), color:ph.color});
+      gt.filter(matchSearch).forEach(t => out.push({kind:'task', id:t.id, t, color:ph.color}));
+    }
+  }
+  return out;
+}
+function csvCell(v){ v = String(v==null?'':v); return /[",\n;]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function exportCSV(){
+  const R = CUR.R, rows = exportRows();
+  const head = ['Mã việc','Cấp','Tên công việc','Văn bản/Hồ sơ cần lập, ban hành','Đơn vị chủ trì','Cơ quan phê duyệt','Thời lượng','Đơn vị thời lượng','Ước tính','Bắt đầu','Kết thúc','Tiền nhiệm','Căn cứ pháp lý','Đường găng','Dự trữ (ngày)'];
+  const lines = [head.map(csvCell).join(',')];
+  for (const row of rows) {
+    if (row.kind !== 'task') { lines.push([row.id, row.kind==='phase'?'Giai đoạn':'Nhóm công việc', row.n,'','','', row.ef-row.es,'ngày','', fmt(row.es), fmt(row.ef>row.es?row.ef-1:row.ef),'','','',''].map(csvCell).join(',')); continue; }
+    const t = row.t, r = R[t.id], d = r.d;
+    lines.push([t.id,'Công việc',F(t,'n'),(F(t,'docs')||[]).join(' | '),F(t,'u'),t.ap||'',
+      d.until?'':d.n, d.until?('đến hết '+d.until.join(', ')):UNIT_TXT[d.u], d.est?'Có':'', fmt(r.es), fmt(endDisp(r)),
+      t.dp.map(x => x.id+(x.type!=='FS'?'('+x.type+(x.lag?(x.lag>0?'+':'')+x.lag:'')+')':(x.lag?'(+'+x.lag+')':''))).join('; '),
+      (F(t,'leg')||[]).join(' | '), r.crit?'Có':'', Math.max(0,r.float)].map(csvCell).join(','));
+  }
+  const meta = 'Bảng tiến độ – '+(STATE.tab==='A'?'Phần A: Dự án ĐTC thông thường':'Phần B: Dự án ĐTC khẩn cấp')+' – '+GRP_LABEL[STATE.grp]+' – '+(STATE.comp==='xd'?'Có cấu phần XD':'Không có cấu phần XD')+' – Ngày khởi tạo '+fmt(CUR.P0);
+  const blob = new Blob(['﻿'+csvCell(meta)+'\n'+lines.join('\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bang-tien-do-'+(STATE.tab==='A'?'du-an-thong-thuong':'du-an-khan-cap')+'-'+STATE.grp+'-'+STATE.start+'.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function doPrint(){
+  const R = CUR.R, rows = exportRows(), span = Math.max(1, CUR.PE - CUR.P0);
+  const pb = (es, ef, c, crit) => '<div class="pbar"><span style="left:'+((es-CUR.P0)/span*100)+'%;width:'+Math.max(0.4,(ef-es)/span*100)+'%;background:'+(crit?'#ef4444':c)+'"></span></div>';
+  let h = '<h2 style="margin:0 0 4px">Bảng tiến độ – '+(STATE.tab==='A'?'Phần A: Dự án, công trình ĐTC thông thường':'Phần B: Dự án, công trình ĐTC khẩn cấp')+'</h2>'+
+    '<div style="margin-bottom:6px">'+GRP_LABEL[STATE.grp]+' · '+CAP_LABEL[STATE.cap]+' · '+(STATE.comp==='xd'?'Có cấu phần XD':'Không có cấu phần XD')+(STATE.tab==='A'?' · '+LCNT_LABEL[STATE.lcnt]:'')+' · Từ '+fmt(CUR.P0)+' đến '+fmt(CUR.PE-1)+' ('+span+' ngày)</div>'+
+    '<table><thead><tr><th style="width:62px">Mã</th><th style="width:22%">Công việc</th><th style="width:16%">Văn bản/hồ sơ</th><th style="width:12%">Đơn vị chủ trì / phê duyệt</th><th style="width:64px">Thời lượng</th><th style="width:62px">Bắt đầu</th><th style="width:62px">Kết thúc</th><th style="width:70px">Tiền nhiệm</th><th style="width:15%">Căn cứ pháp lý</th><th>Tiến độ</th></tr></thead><tbody>';
+  for (const row of rows) {
+    if (row.kind !== 'task') { h += '<tr class="'+(row.kind==='phase'?'ph':'gr')+'"><td>'+row.id+'</td><td colspan="3">'+esc(row.n)+'</td><td>'+(row.ef-row.es)+' ngày</td><td>'+fmt(row.es)+'</td><td>'+fmt(row.ef-1)+'</td><td></td><td></td><td>'+pb(row.es,row.ef,row.color)+'</td></tr>'; continue; }
+    const t = row.t, r = R[t.id];
+    h += '<tr><td>'+t.id+(r.crit?' <b style="color:#dc2626">●</b>':'')+'</td><td>'+esc(F(t,'n'))+'</td><td>'+esc((F(t,'docs')||[]).join('; '))+'</td><td>'+esc(F(t,'u'))+(t.ap&&t.ap!=='—'?'<br><i>Phê duyệt: '+esc(t.ap)+'</i>':'')+'</td><td>'+esc(durText(r.d))+(r.d.est?' (ƯT)':'')+'</td><td>'+fmt(r.es)+'</td><td>'+fmt(endDisp(r))+'</td><td>'+t.dp.map(x=>x.id+(x.type!=='FS'?'('+x.type+')':'')).join(', ')+'</td><td>'+esc((F(t,'leg')||[]).join('; '))+'</td><td>'+pb(r.es, Math.max(r.ef, r.es+1), row.color, r.crit)+'</td></tr>';
+  }
+  h += '</tbody></table><div style="margin-top:6px">● việc thuộc đường găng · (ƯT) thời lượng ước tính · Nguồn: Sổ tay cẩm nang quản lý dự án ĐTC – UBND TP Hà Nội, Sở Tài chính (T10.2025).</div>';
+  $('#printArea').innerHTML = h;
+  window.print();
+}
+
+/* =====================================================================
+   SỰ KIỆN
+   ===================================================================== */
+function init(){
+  buildGraph();
+  if (PROBLEMS.length) { $('#banner').innerHTML = '<b>Cảnh báo dữ liệu:</b> '+PROBLEMS.map(esc).join(' · '); $('#banner').classList.add('show'); }
+  $('#fUnit').innerHTML = UNIT_FILTERS.map(f => '<option value="'+f[0]+'">'+esc(f[1])+'</option>').join('');
+
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { STATE.tab = b.dataset.tab; PIN = null; closeDrawer(); render(); $('#rp').scrollTop = 0; $('#rp').scrollLeft = Math.max(0, (CUR.P0 - T0)*PPD - 40); });
+  $('#fStart').onchange = e => { if (e.target.value) { STATE.start = e.target.value; render(); $('#rp').scrollLeft = Math.max(0, (CUR.P0 - T0)*PPD - 40); } };
+  $('#fGrp').onchange = e => { STATE.grp = e.target.value; STATE.cap = {QTQG:'DB_I', A:'DB_I', B:'II_III', C:'KHAC'}[STATE.grp]; render(); };
+  $('#fCap').onchange = e => { STATE.cap = e.target.value; render(); };
+  $('#fComp').onchange = e => { STATE.comp = e.target.value; render(); };
+  $('#fEnv').onchange = e => { STATE.env = e.target.value; render(); };
+  $('#fLcnt').onchange = e => { STATE.lcnt = e.target.value; render(); };
+  $('#fGpmb').onchange = e => { STATE.gpmb = e.target.checked; render(); };
+  $('#fCond').onchange = e => { STATE.cond = e.target.checked; render(); };
+  $('#bArrows').onclick = () => { STATE.arrows = !STATE.arrows; render(); };
+  $('#bCrit').onclick = () => { STATE.crit = !STATE.crit; render(); };
+  document.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => {
+    const rp = $('#rp'), centerDay = T0 + (rp.scrollLeft + rp.clientWidth/2)/PPD;
+    STATE.zoom = b.dataset.zoom; render();
+    rp.scrollLeft = Math.max(0, (centerDay - T0)*PPD - rp.clientWidth/2);
+  });
+  let st;
+  $('#fSearch').oninput = e => { clearTimeout(st); st = setTimeout(() => { STATE.search = e.target.value; render(); }, 200); };
+  $('#fUnit').onchange = e => { STATE.unitF = e.target.value; render(); };
+  $('#bExpand').onclick = () => { STATE.collapsed = {}; render(); };
+  $('#bCollapse').onclick = () => { GROUPS[STATE.tab].forEach(g => STATE.collapsed[g.id] = true); render(); };
+  $('#bToday').onclick = () => { $('#rp').scrollLeft = Math.max(0, (todayDay() - T0)*PPD - 100); };
+  $('#bReset').onclick = () => { if (Object.keys(STATE.ov).length && !confirm('Khôi phục toàn bộ thời lượng đã sửa về thời hạn pháp định/mặc định?')) return; STATE.ov = {}; render(); };
+  $('#bCsv').onclick = exportCSV;
+  $('#bPrint').onclick = doPrint;
+  $('#dClose').onclick = closeDrawer;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#shareModal').classList.contains('show')) $('#shareModal').classList.remove('show'); else closeDrawer(); } });
+
+  // Đồng bộ cuộn dọc 2 khung
+  const lp = $('#lp'), rp = $('#rp'); let lock = false;
+  lp.addEventListener('scroll', () => { if (lock) { lock = false; return; } if (rp.scrollTop !== lp.scrollTop) { lock = true; rp.scrollTop = lp.scrollTop; } });
+  rp.addEventListener('scroll', () => { if (lock) { lock = false; return; } if (lp.scrollTop !== rp.scrollTop) { lock = true; lp.scrollTop = rp.scrollTop; } });
+
+  // Kéo thay đổi độ rộng khung trái
+  const sp = $('#split');
+  sp.style.touchAction = 'none';
+  sp.addEventListener('pointerdown', e => {
+    e.preventDefault(); const x0 = e.clientX, w0 = lp.offsetWidth;
+    sp.setPointerCapture(e.pointerId);
+    const mv = ev => { STATE.leftW = Math.max(220, Math.min(window.innerWidth - 120, w0 + ev.clientX - x0)); lp.style.width = STATE.leftW+'px'; lp.style.maxWidth = 'none'; };
+    const up = () => { sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); sp.removeEventListener('pointercancel', up); save(); };
+    sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up); sp.addEventListener('pointercancel', up);
+  });
+
+  // Nút điều hướng nhanh (máy tính bảng, điện thoại)
+  $('#bLeft').onclick = () => { STATE.leftHidden = !STATE.leftHidden; render(); };
+  $('#bMenu').onclick = () => { const tb = $('#toolbar'); tb.classList.toggle('open'); $('#bMenu').classList.toggle('on', tb.classList.contains('open')); };
+  // Chia sẻ & dữ liệu
+  $('#bShare').onclick = () => openShare().catch(err => toast('Không tạo được link: ' + err.message, 4000));
+  $('#bCopyLink').onclick = async () => { const ok = await copyText($('#shareUrl').value); toast(ok ? 'Đã sao chép link – dán vào Zalo, Messenger, email…' : 'Không tự sao chép được – hãy chọn link và sao chép thủ công', 3500); };
+  $('#bNativeShare').onclick = () => navigator.share({title:document.title, text:'Lịch trình dự án đầu tư công (' + GRP_LABEL[STATE.grp] + ')', url:$('#shareUrl').value}).catch(() => {});
+  $('#bCloseShare').onclick = () => $('#shareModal').classList.remove('show');
+  $('#shareModal').addEventListener('click', e => { if (e.target.id === 'shareModal') $('#shareModal').classList.remove('show'); });
+  $('#bExportJson').onclick = exportJson;
+  $('#bImportJson').onclick = () => $('#fileJson').click();
+  $('#fileJson').onchange = e => { const f = e.target.files[0]; if (f) importJsonFile(f); e.target.value = ''; };
+  document.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+  document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /\.json$/i.test(f.name)) { e.preventDefault(); importJsonFile(f); } });
+  window.addEventListener('hashchange', loadFromHash);
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(syncToolbar, 150); });
+
+  // Bảng trái: thu gọn, chọn, sửa thời lượng, badge
+  $('#lbody').addEventListener('click', e => {
+    const tg = e.target.closest('[data-toggle]');
+    if (tg) { const id = tg.dataset.toggle; STATE.collapsed[id] = !STATE.collapsed[id]; render(); return; }
+    const rs = e.target.closest('[data-reset]');
+    if (rs) { delete STATE.ov[rs.dataset.reset]; render(); return; }
+    const go = e.target.closest('[data-go]');
+    if (go) { goTo(go.dataset.go); return; }
+    if (e.target.closest('input')) return;
+    const row = e.target.closest('.lrow');
+    if (!row) return;
+    if (row.classList.contains('task')) openDrawer(row.dataset.id);
+    else { const id = row.dataset.id; STATE.collapsed[id] = !STATE.collapsed[id]; render(); }
+  });
+  $('#lbody').addEventListener('change', e => {
+    const inp = e.target.closest('[data-dur]'); if (!inp) return;
+    const v = parseFloat(inp.value);
+    if (isNaN(v) || v < 0) { render(); return; }
+    STATE.ov[inp.dataset.dur] = Math.round(v); render();
+  });
+  $('#lbody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-dur]')) e.target.blur(); });
+
+  // Hover làm nổi bật
+  const hov = e => {
+    const el = e.target.closest('.lrow.task,.bar[data-id]');
+    const id = (el ? el.dataset.id : null) || PIN;
+    if (id !== HI) applyHighlight(id);
+  };
+  $('#lbody').addEventListener('mouseover', hov);
+  $('#gbody').addEventListener('mouseover', hov);
+  $('#lbody').addEventListener('mouseleave', () => applyHighlight(PIN));
+  $('#gbody').addEventListener('mouseleave', () => applyHighlight(PIN));
+  $('#gbody').addEventListener('click', e => {
+    const b = e.target.closest('.bar[data-id]');
+    if (b) { openDrawer(b.dataset.id); return; }
+    const s = e.target.closest('.bar[data-sum]');
+    if (s) return;
+    // Trên màn hình cảm ứng: chạm vào cả dòng của việc cũng mở chi tiết (thanh ngắn khó chạm)
+    const gr = e.target.closest('.grow[data-id]');
+    if (gr && COARSE && ROWS[ROWIDX[gr.dataset.id]] && ROWS[ROWIDX[gr.dataset.id]].kind === 'task') { openDrawer(gr.dataset.id); return; }
+    closeDrawer();
+  });
+  $('#dBody').addEventListener('click', e => { const go = e.target.closest('[data-go]'); if (go) goTo(go.dataset.go); });
+
+  // Màn hình nhỏ: lần đầu mở thì ẩn bảng trái để ưu tiên xem Gantt
+  if (STATE.leftHidden === undefined) STATE.leftHidden = window.innerWidth <= 600;
+  render();
+  // cuộn tới đầu dự án
+  $('#rp').scrollLeft = Math.max(0, (CUR.P0 - T0)*PPD - 40);
+  loadFromHash();
+}
+async function loadFromHash(){
+  const m = /[#&]s=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if (!m) return;
+  try {
+    const obj = await decodeState(m[1]);
+    applyLoaded(obj, 'Đã mở lịch trình từ link chia sẻ');
+  } catch(e){ toast('Link chia sẻ bị lỗi hoặc không đầy đủ: ' + e.message, 5000); }
+  // Bỏ phần dữ liệu khỏi thanh địa chỉ để lần sau tải lại không ghi đè chỉnh sửa mới
+  try { history.replaceState(null, '', baseUrl()); } catch(e){}
+}
+init();
+</script>
+</body>
+</html>
